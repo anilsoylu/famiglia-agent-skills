@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- `dev-flow` merge: a repo with a local CI script (`ci:local` or `scripts/ci-local.*`) is gated by that script run
+  with `--status`, not by GitHub Actions. New failure row for when the desktop Docker host is unreachable.
+
 ## 1.0.1 — 2026-12-02
 - The repo is now `anilsoylu/famiglia-agent-skills` (old URLs redirect). The plugin and marketplace name stay `famiglia`.
 - README shortened to install, a short "Try it" table and a pointer to the rest. The skill list and credits moved to
