@@ -276,5 +276,152 @@
     "path": "plugin/skills/onboarding-optimization",
     "license": "MIT",
     "sha256": "8197f63363842c728e360c521a63f8e17a9d93c24d40a4609dd388904d0ed65c"
+  },
+  "animate": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/animate",
+    "license": "MIT",
+    "sha256": "9ed1cb9472ac6d83549ab0714eddb7ee3b123b19d1ea7982a837aaac4cac02d8"
+  },
+  "animate-expo": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/animate-expo",
+    "license": "MIT",
+    "sha256": "d058dfdb745b5e361548796caa7c5753fb40630ec85c03d2dab10146bf612215"
+  },
+  "animation-performance": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/animation-performance",
+    "license": "MIT",
+    "sha256": "522ba92abc2c1159f289b6c5da4dd68fe14bfd456e91d54e3d56708ebbe7eb92"
+  },
+  "animation-vocabulary": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/animation-vocabulary",
+    "license": "MIT",
+    "sha256": "ce133cba7c0b4538ebb511695de687a8b43601cb5eee1249d7bbf153ec5ff00d"
+  },
+  "apple-design": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/apple-design",
+    "license": "MIT",
+    "sha256": "1900b9ad2df87d469a93a152f3823e0ad3ae81337b0bc900acd54366bbf21f2a"
+  },
+  "ask-emil": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/ask-emil",
+    "license": "MIT",
+    "sha256": "4618f91b40977b531521828b01003f0e50b81b4625f9dc922559b4d3db7147dc"
+  },
+  "ask-sonner": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/ask-sonner",
+    "license": "MIT",
+    "sha256": "809f54290a5efa5e6fc1bf89aa9a2dfa68bef56fdb1d7a188feda65eab46fe1d"
+  },
+  "break-ui": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/break-ui",
+    "license": "MIT",
+    "sha256": "6cb4cbf0aeb953d4ec9df20d4762badeb548af76ca1d30fa0da360cd435540f3"
+  },
+  "choreograph": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/choreograph",
+    "license": "MIT",
+    "sha256": "e86f18723973a04ff29b2a708b57ee4a17b4696549fb7b915dc897bf136b9c64"
+  },
+  "emil-design-eng": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/emil-design-eng",
+    "license": "MIT",
+    "sha256": "affe7d211378e3af446572c5e73e687121b26e912a8449ea5aea2b33599c8811"
+  },
+  "find-animation-opportunities": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/find-animation-opportunities",
+    "license": "MIT",
+    "sha256": "1e4ecbc58e6dc912414403cefe5ab60657db84fa4d93dbfc5ec38ec1da537785"
+  },
+  "fix-layout-shift": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/fix-layout-shift",
+    "license": "MIT",
+    "sha256": "3b2f92c1d69c94401a36e937dcd5badae69a1cb3e7d496163bac650e7a555558"
+  },
+  "gestures": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/gestures",
+    "license": "MIT",
+    "sha256": "0596c716b477ad56652ed4c95bf3d87b24d614227c432e8c6348357cc7bee4ea"
+  },
+  "improve-animations": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/improve-animations",
+    "license": "MIT",
+    "sha256": "73928feb8f7aef251b69600b0ff97bad3b6e36157fc7a9b6030035671745612a"
+  },
+  "learn-taste": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/learn-taste",
+    "license": "MIT",
+    "sha256": "be3386a50c87c72b9b450c7dabf8fe209596e32c1c8c3b4f9f9bd7f6e5abdae0"
+  },
+  "mobile-native": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/mobile-native",
+    "license": "MIT",
+    "sha256": "e7e77032273082652f728f9ebbd8e450ea38e6ef67262263f3c2a743ff905301"
+  },
+  "pick-ui-library": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/pick-ui-library",
+    "license": "MIT",
+    "sha256": "a27a396df2dbec4962e1111c028897937bde4a9a45b1ac0e0a273df82fabe7b0"
+  },
+  "prototype": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/prototype",
+    "license": "MIT",
+    "sha256": "fb03950c42e9894dc5ebed0fe106294fe220e4fc770b790929dd3643cf7e45db"
+  },
+  "remove-animations": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/remove-animations",
+    "license": "MIT",
+    "sha256": "fa25b7ac76e9d146b41cce0f8c9a72414beea7f8bc4a7ae78dcf56b1557e48ca"
+  },
+  "review-animations": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/review-animations",
+    "license": "MIT",
+    "sha256": "49bb0ae215623f12f8fb5fe3890a423b800aecf721d7457588114a0b223e21a4"
+  },
+  "write-swift": {
+    "repo": "https://github.com/emilkowalski/skills",
+    "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "path": "skills/write-swift",
+    "license": "MIT",
+    "sha256": "b6c2ec2df53732a9ee23eaa161dc15046503a0ca5b27d3de8a02a8d2ee5126a0"
   }
 }

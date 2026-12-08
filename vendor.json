@@ -122,6 +122,37 @@
       "skills": {
         "onboarding-optimization": "plugin/skills/onboarding-optimization"
       }
+    },
+    {
+      "repo": "https://github.com/emilkowalski/skills",
+      "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "skills": {
+        "animate": "skills/animate",
+        "animate-expo": "skills/animate-expo",
+        "animation-performance": "skills/animation-performance",
+        "animation-vocabulary": "skills/animation-vocabulary",
+        "apple-design": "skills/apple-design",
+        "ask-emil": "skills/ask-emil",
+        "ask-sonner": "skills/ask-sonner",
+        "break-ui": "skills/break-ui",
+        "choreograph": "skills/choreograph",
+        "emil-design-eng": "skills/emil-design-eng",
+        "find-animation-opportunities": "skills/find-animation-opportunities",
+        "fix-layout-shift": "skills/fix-layout-shift",
+        "gestures": "skills/gestures",
+        "improve-animations": "skills/improve-animations",
+        "learn-taste": "skills/learn-taste",
+        "mobile-native": "skills/mobile-native",
+        "pick-ui-library": "skills/pick-ui-library",
+        "prototype": "skills/prototype",
+        "remove-animations": "skills/remove-animations",
+        "review-animations": "skills/review-animations",
+        "write-swift": "skills/write-swift"
+      }
     }
   ]
 }
