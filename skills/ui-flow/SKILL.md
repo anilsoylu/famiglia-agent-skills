@@ -23,6 +23,10 @@ Read `../<skill>/SKILL.md`, relative to this skill's folder, and follow it, toge
 skill. `prototype`, `review-animations`, `learn-taste`, `pick-ui-library` and `ask-emil` turn off model invocation, so
 the Skill tool can't call them. Reading the file works the same way for all of them.
 
+Most of these skills open with an "Initial Response" rule: on a bare invocation, greet and wait for a question. Skip
+it inside a flow. The flow's scope (the piece or routes from step 0) is the question, so the step starts working at
+once. Otherwise the flow halts on a greeting partway through.
+
 If the file isn't there, call the skill with the Skill tool. If that fails as well, use the fallback in "If a skill
 isn't there" and say so in the report.
 
@@ -61,7 +65,10 @@ isn't there" and say so in the report.
 
 1. `/remove-animations`: take out motion that shouldn't exist.
 2. `/improve-animations`: audit the motion and rank the findings. **Stop** while the user picks which plans to run.
-   Then run them with `improve-animations execute <plan>`.
+   Then run them with `improve-animations execute <plan>`. It edits in an isolated worktree, so bring each executed
+   plan's diff into the working tree (`git -C <worktree> diff <base> | git apply`, no commit) before step 3. Later
+   steps audit the working tree and would miss fixes left on the worktree branch. If the diff doesn't apply, stop and
+   report the conflict.
 3. `/find-animation-opportunities`: proposals with exact values. It builds nothing. **Stop** while the user picks
    proposals by number.
 4. `/animate` on the accepted proposals.
@@ -125,5 +132,6 @@ nothing to run.
 |---|---|
 | The app won't start for a step that needs a browser | Do the code-level part of the step and mark the rest `needs running app` in the report. |
 | Playwright or ffmpeg can't be installed | `/fix-layout-shift` measures from code and the throttled load only, with no videos, and the report says so. |
+| An executed plan's diff doesn't apply to the working tree | Stop before step 3, name the plan and the conflicting files, and leave the worktree in place. |
 | `/review-animations` still blocks after two fix rounds | End BLOCKED with the remaining findings. Don't lower its bar. |
 | The user's answer at a stop picks nothing | Ask once more with the options numbered. If there's still no pick, end STOPPED FOR USER. |
