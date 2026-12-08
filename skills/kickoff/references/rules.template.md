@@ -98,9 +98,9 @@ review when code or scripts changed, and merges. Its docs-first steps cover a ne
 security audit. Without the skill: commit, then `/cpr`, then a lead review for code changes, then
 `gh pr merge --squash --delete-branch`.
 
-- Lead review effort follows risk: `node <review skill folder>/review-tier.mjs . <merge-base sha>` prints
-  `none|medium|high|xhigh`. `none` skips it; otherwise run `/code-review <tier>`. Escalate with a reason, never
-  downgrade, never pick `max` or `ultra` yourself. No `node` or no script: `medium`.
+- Lead review runs `/review`: its review-tier.mjs picks the tier, `none` or `medium` skip the reviewer, otherwise the
+  `reviewer` agent reviews the merge-base diff once. Escalate with a reason, never downgrade. Never use
+  `/code-review` for it.
 - When `/kickoff` installed its Claude Code hooks, three rules are enforced, not just written: `git commit`
   on the default branch and migrations against a non-local database are denied, and a `git push` that forces, deletes
   or mirrors asks the user.

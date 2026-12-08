@@ -74,7 +74,6 @@ Every hand-off has a fallback, so the flow still works when someone installs onl
 | `/cpr` | clean the diff by hand, topical commits, `gh pr create`/`gh pr edit` with a body describing the whole change, print the PR link (the merge steps stay this stage's either way) |
 | `/security-audit` | `references/guardian/A-appsec-identity.md` + `references/guardian/E-http-api.md` + audit checklist sections B, C, D, F |
 | `/frontend-design`, `/ui-ux-pro-max`, `vercel-react-best-practices`, `vercel:*` | follow the repo's existing UI patterns |
-| `/code-review` | `/review`, or read the diff for bugs as in the `/review` row |
 | `/steward` | `gh pr checks --watch` in a background shell |
 
 ## 4. Finish a unit of work
@@ -89,15 +88,17 @@ a blocker.
    results), then run `/cpr` (clean, then open or refresh the PR) with its title and body instead of drafting new
    ones. Without a `writer` agent, the title and body pass `/no-tropes`. Review summaries posted to the PR go through
    `writer` the same way.
-4. **Lead review**, only when code or scripts changed. Pick the effort by risk: take the sha from
-   `git merge-base origin/<default-branch> HEAD`, then run `node <review skill folder>/review-tier.mjs . <sha>` (it
-   prints `none`, `medium`, `high` or `xhigh`). `none` skips the review. Otherwise run `/code-review <tier>` on the
-   PR branch directly, with no wrapper agent. You may escalate the tier with a stated reason, never downgrade it, and
-   never pick `max` or `ultra` yourself; those are for the user. No `node` or no `review` skill: use `medium`.
-   - Nothing worth fixing: list the remaining findings under `## Found while working` in the PR body, then merge.
-   - Findings to fix: post them as one PR comment (`gh pr comment`), fix them, push, and review only the fix commits,
-     not the whole PR again (a fresh review of the same tree always finds something new). At most two fix rounds;
-     findings left after that go to the user.
+4. **Lead review**, only when code or scripts changed: run `/review` on the PR branch directly, with no wrapper
+   agent. It picks the tier with its review-tier.mjs, reviews exactly `git diff <merge-base>...HEAD`, and spawns the
+   `reviewer` agent once, on that agent's own model. `none` or `medium` ends it with no reviewer; that is a normal
+   result. Skip this step when `/review` already ran on this branch in the review stage and the only commits since are
+   its fixes. You may escalate the tier with a stated reason, never downgrade it. Do not use `/code-review` here: it
+   picks its own scope and its subagents run on the session's default subagent model. No `review` skill: use the
+   `/review` fallback in section 3.
+   - `[NOTE]` findings: under `## Found while working` in the PR body, then merge.
+   - `[ADOPT]` findings: post them as one PR comment (`gh pr comment`), fix them, push, and rerun the verifier. A
+     green run closes them; nothing re-reviews the fix (a fresh review of the same tree always finds something new).
+     Findings the fix can't close go to the user.
    - Log each fixed finding as a papercut too, with `--ref` set to the skill that should have caught it
      (`commit-gate`, `dev-flow` or `review`).
 5. **Merge**: no CI means no wait. With CI, wait with `gh pr checks --watch` in the background (or `/steward`), never
