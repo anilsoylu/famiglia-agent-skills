@@ -1,9 +1,9 @@
 ---
 name: ui-flow
 description: >-
-  Runs one of Emil Kowalski's four design flows (build new, fix an existing app, build for mobile, polish), picked
-  from the user's need, with each skill in order. For "build this screen", "the app feels off", "a drawer for
-  mobile", "polish the app". A single narrow ask ("animate this") goes straight to that skill.
+  Builds, fixes or polishes whole screens with Emil Kowalski's four design flows (new, fix, mobile, polish), picking
+  one and running each skill in order. Uses ui-only, ui-system and visual-verify where they fit. A motion-only ask
+  ("animate this", "make it feel alive", "too much animation") goes straight to the animation skills.
 metadata:
   version: 0.1.0
 ---
@@ -19,9 +19,10 @@ This file gives the order. It does not replace the skills themselves: run each o
 ## How to run a step
 
 Read `../<skill>/SKILL.md`, relative to this skill's folder, and follow it, together with any files it says to load
-(RECIPES.md, STANDARDS.md, PICKER.md and so on). Use this route for every step, even when the Skill tool lists the
-skill. `prototype`, `review-animations`, `learn-taste`, `pick-ui-library` and `ask-emil` turn off model invocation, so
-the Skill tool can't call them. Reading the file works the same way for all of them.
+(RECIPES.md, STANDARDS.md, PICKER.md and so on). `prototype`, `review-animations`, `learn-taste`, `pick-ui-library`
+and `ask-emil` turn off model invocation, so the Skill tool can't call them: read their files. For the others, prefer
+invoking the skill (the Skill tool in Claude Code) over reading a large SKILL.md whole. When you do read a file, read
+it in parts.
 
 Most of these skills open with an "Initial Response" rule: on a bare invocation, greet and wait for a question. Skip
 it inside a flow. The flow's scope (the piece or routes from step 0) is the question, so the step starts working at
@@ -29,6 +30,18 @@ once. Otherwise the flow halts on a greeting partway through.
 
 If the file isn't there, call the skill with the Skill tool. If that fails as well, use the fallback in "If a skill
 isn't there" and say so in the report.
+
+## With subagents
+
+If your agent has no subagents, do the steps yourself as before.
+
+- The session that runs the flow is the controller. It picks the flow, owns every user stop and pick, and runs the
+  read-only steps itself: `/find-animation-opportunities`, `/review-animations`, the `/improve-animations` audit, the
+  `/animation-performance` diagnosis and the `/pick-ui-library` choice.
+- Each build or fix step goes to one `worker` subagent. Its brief has three parts: the absolute path of the step's
+  SKILL.md to read and follow (skip its initial-response or greeting part), the scope, and the acceptance check. The
+  worker runs the dev server, the headless browser and the screenshots.
+- After a user pick, continue the same worker (SendMessage in Claude Code) instead of starting a new one.
 
 ## 0. Pick the flow
 
@@ -39,6 +52,11 @@ isn't there" and say so in the report.
 | the app works, but the motion feels off, too busy, or too static | 2. Fix an existing app |
 | something used on a phone: a drawer, sheet, swipe list, filters | 3. Build for mobile |
 | "polish the app", "make it better", a periodic quality pass | 4. Polish your product |
+
+Three more skills are steps inside these flows, used where they apply: `/ui-system` when the build implements a
+design system, Figma file, mock or screenshot (it reuses existing primitives); `/ui-only` when the user wants UI-only
+changes, with no typecheck, lint or commit until they like the look; `/visual-verify` to check the result against a
+design reference.
 
 - One narrow ask isn't a flow. Run only that skill and stop. Examples: "animate this", "it stutters", "try the worst
   case", "which library?", "what's that called?". If the right skill isn't clear, use the "Common situations" table
@@ -66,9 +84,9 @@ isn't there" and say so in the report.
 1. `/remove-animations`: take out motion that shouldn't exist.
 2. `/improve-animations`: audit the motion and rank the findings. **Stop** while the user picks which plans to run.
    Then run them with `improve-animations execute <plan>`. It edits in an isolated worktree, so bring each executed
-   plan's diff into the working tree (`git -C <worktree> diff <base> | git apply`, no commit) before step 3. Later
-   steps audit the working tree and would miss fixes left on the worktree branch. If the diff doesn't apply, stop and
-   report the conflict.
+   plan's diff into the working tree (`git -C <worktree> diff <base> | git apply`, no commit; the worker applies it)
+   before step 3. Later steps audit the working tree and would miss fixes left on the worktree branch. If the diff
+   doesn't apply, stop and report the conflict.
 3. `/find-animation-opportunities`: proposals with exact values. It builds nothing. **Stop** while the user picks
    proposals by number.
 4. `/animate` on the accepted proposals.
