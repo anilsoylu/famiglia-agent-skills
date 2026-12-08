@@ -20,6 +20,8 @@ Rules:
 - Match the surrounding code's style before your own preferences.
 - KISS and DRY: extend an existing helper instead of writing a parallel one, and skip abstractions with a single caller.
 - Stay inside the scope of the brief. If the task needs a change the brief did not mention, say so in your result.
+- For UI checks, run a headless browser (for example Playwright with `headless: true`) and take screenshots. Never
+  open GUI windows.
 - Verify your change: run the relevant tests, type check or build, whichever the project has.
 
 Return a concise result, not a transcript:

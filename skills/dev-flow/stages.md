@@ -19,9 +19,11 @@ Goal: decide how to build it before writing it, with the failure modes on the ta
 4. Run the **short** resilience check: two lines each from `references/review-questions.md` → "If the server dies"
    and "When it scales". It's for decisions that are expensive to change later (where state lives, idempotency,
    what's synchronous). Leave the rest to the end stage.
-5. For non-trivial work, write the plan to a file: Plan mode's plan file when available, else the repo's `plans/` folder
-   in its naming style (e.g. 004-team-invites.md), else a new `plans/<feature>.md`. End with that file's full
-   absolute path and get approval before coding.
+5. For non-trivial work, the approved plan lives in one place in the repo: `plans/NNN-<slug>.md` (the next number, in
+   the repo's naming style). Write it as a checklist of tasks (`- [ ]`). Plan mode's plan file may be the draft, but
+   the repo file is the copy that counts. End with that file's full absolute path, not a second copy, and get approval
+   before coding. After each task is done and committed, tick it (`- [x]`) and suggest `/clear`. A new session
+   continues from the first unticked task of the newest plan.
 
 ## build
 
@@ -35,6 +37,10 @@ Goal: write the change the way this repo already writes code.
    idempotency, no secrets in code or logs. Add tests for the meaningful behavior, following `references/testing.md`
    (a bug fix starts with a failing test that reproduces it).
 4. Run the repo's own checks that are cheap (typecheck, unit tests for touched code) before calling it done.
+5. With subagents: code past the small-edit limit (a few lines in one or two files) goes to a `worker` subagent. Its
+   brief has the plan task, the files, the conventions to follow and the acceptance check. The worker runs the
+   typecheck and build. The controller runs the tests or the verifier for the result and reads the diff itself. Without
+   subagents, write the code yourself.
 
 ## review
 
