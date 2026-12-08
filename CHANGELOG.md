@@ -1,13 +1,5 @@
 # Changelog
 
-## Unreleased
-- `ui-flow` and `dev-flow` work under an orchestrating session. With subagents, the session that runs the flow keeps
-  the stops and the read-only steps, and each build or fix step goes to one `worker` subagent (continued after a user
-  pick). Without subagents, nothing changes. `ui-flow`'s description now routes motion-only asks to the animation
-  skills and names `ui-only`, `ui-system` and `visual-verify` as steps. `dev-flow`'s plan stage keeps one checklist
-  plan at `plans/NNN-<slug>.md`, ticked task by task, and its local-CI failure row no longer names one person's setup.
-  The kickoff `worker` agent runs UI checks in a headless browser.
-
 ## 1.1.3 — 2026-12-08
 - `install-agents.py --target opencode` now reads an existing `opencode.jsonc` and reports `present` when
   `~/.config/kickoff/rules.md` is already in its `instructions`, instead of always printing `manual`. The file is still

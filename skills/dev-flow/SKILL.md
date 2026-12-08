@@ -53,7 +53,7 @@ Short version:
 | Stage | Runs |
 |---|---|
 | plan | `references/guardian/core.md` working procedure · the guardian sections for the touched areas · `backend-patterns.md` if it matches · the short "server dies / scale" check from `review-questions.md` · Plan mode for non-trivial work |
-| build | code past the small-edit limit goes to a `worker` subagent · repo conventions · UI work → `/ui-flow` (Emil Kowalski's design flows) · React/Next → `vercel-react-best-practices` · client data fetching → `frontend-data.md` · tests and bug fixes → `testing.md` · proportionate guardian review of what's touched |
+| build | repo conventions · UI work → `/ui-flow` (Emil Kowalski's design flows) · React/Next → `vercel-react-best-practices` · client data fetching → `frontend-data.md` · tests and bug fixes → `testing.md` · proportionate guardian review of what's touched |
 | review | `review-questions.md` → "After implementing" · `/review` · `/simplify` |
 | commit | `/commit-gate` (perf → optimize → security-audit on the diff) |
 | merge | `/cpr` (clean → PR), then merge and pull when asked |
@@ -129,7 +129,7 @@ defaults are rarely the recommended integration. Do this in plan, before build.
 | No `DEV-FLOW-STAGE` block, or it shows the literal `!` line | Run `bash <this skill's folder>/scripts/detect-stage.sh` by hand from the project directory. |
 | `git` isn't runnable or this isn't a repo | Pick the stage from the user's words alone and say the repo signals were unavailable. |
 | Merge stage, but the repo has no CI | Don't wait for checks; report the local test command and its result in the PR body, then merge when asked. |
-| Local CI can't reach its Docker host | Check that the host the project's CI script uses is reachable. If it isn't, ask the user to start it. Don't fall back to GitHub Actions. |
+| Local CI can't reach the desktop's Docker | Check `tailscale status` for the desktop; if it is off, ask the user to turn it on. Don't fall back to GitHub Actions. |
 | A stage's reference file is missing | Use that stage's row in the fallback table above and say which file was missing. |
 
 ## Rules that hold in every stage
