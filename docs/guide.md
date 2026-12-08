@@ -7,8 +7,8 @@ dev-flow: one stage at a time
 
   plan     risk review, "what if the server dies or scales?",
            a plan file you approve before any code
-  build    ui-system, ui-only, vercel-react-best-practices,
-           tests first for bug fixes
+  build    ui-flow (Emil Kowalski's design flows), ui-only,
+           vercel-react-best-practices, tests first for bug fixes
   review   inefficiency pass, /review, /simplify
   commit   commit-gate: perf → optimize → security-audit,
            one go/no-go report, never commits; Markdown-only diffs skip it
@@ -78,6 +78,16 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | "merge to master" | `dev-flow` → merge: `/cpr`, then waits for green checks, merges and pulls |
 | "fix CI", "address the reviews" | `pr-ready` |
 | "is it production ready?" | `dev-flow` → end: production audit with a scorecard and the "server dies / scale" answers |
+
+**Design** (Emil Kowalski's skills, flows from [aiforui.dev](https://aiforui.dev/skills))
+
+| You say | What runs |
+|---|---|
+| "build a share menu, not sure how it should look" | `ui-flow` → build something new: `/prototype` (stops for your pick) → `/animate` → `/break-ui` → `/review-animations` → `/learn-taste` |
+| "the app works but the motion feels off" | `ui-flow` → fix an existing app: `/remove-animations` → `/improve-animations` → `/find-animation-opportunities` → `/animate` → `/animation-performance` |
+| "build a filters drawer for mobile" | `ui-flow` → build for mobile: `/pick-ui-library` → `/gestures` → `/mobile-native` → `/animation-performance` |
+| "polish the app" | `ui-flow` → polish: `/break-ui` → `/fix-layout-shift` → `/mobile-native` → `/review-animations` → `/emil-design-eng` |
+| "animate this", "it stutters", "what's that called?" | the one matching skill, no flow (`/ask-emil` names it if unsure) |
 
 **SEO**
 

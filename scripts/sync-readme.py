@@ -18,7 +18,7 @@ GROUPS = {
                                  "find-state-machines", "retro", "papercut"],
     "UI and frontend": ["ui-only", "ui-system", "visual-verify",
                         "vercel-react-best-practices"],
-    "Design (Emil Kowalski)": ["ask-emil", "emil-design-eng", "apple-design", "animation-vocabulary", "pick-ui-library",
+    "Design (Emil Kowalski)": ["ui-flow", "ask-emil", "emil-design-eng", "apple-design", "animation-vocabulary", "pick-ui-library",
                                "prototype", "animate", "choreograph", "gestures", "mobile-native", "animate-expo",
                                "ask-sonner", "break-ui", "review-animations", "animation-performance",
                                "fix-layout-shift", "improve-animations", "find-animation-opportunities",

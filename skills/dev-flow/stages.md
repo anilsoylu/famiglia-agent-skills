@@ -28,7 +28,7 @@ Goal: decide how to build it before writing it, with the failure modes on the ta
 Goal: write the change the way this repo already writes code.
 
 1. Follow existing conventions (CLAUDE.md, neighbors of the file being changed). Extend existing helpers instead of adding parallel ones.
-2. UI work: reuse the repo's primitives with `/ui-system`. React/Next.js: `vercel-react-best-practices` (both ship
+2. UI work: `/ui-flow` picks and runs one of Emil Kowalski's design flows. React/Next.js: `vercel-react-best-practices` (both ship
    with famiglia), plus `vercel:nextjs` / `vercel:shadcn` when the repo uses them and the Vercel plugin is installed. Client code that
    fetches or subscribes to backend data: `references/frontend-data.md`.
 3. Keep the guardian sections chosen in plan in mind as you write: server-side authz, input validation, timeouts,
