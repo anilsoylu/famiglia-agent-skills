@@ -174,26 +174,12 @@
     "license": "MIT",
     "sha256": "7c872804507c73d75e8cc33218e4a1c7f391885c63ac4e337006cc59012b7f53"
   },
-  "frontend-design": {
-    "repo": "https://github.com/anthropics/skills",
-    "ref": "ca45fc496a3436251f191354091d557da31c15b5",
-    "path": "skills/frontend-design",
-    "license": "Apache-2.0",
-    "sha256": "7e9c2af00fd5b3144f49ce6fb1b16037b392ab9c2f049423b0b6114d99381ba2"
-  },
   "vercel-react-best-practices": {
     "repo": "https://github.com/vercel-labs/agent-skills",
     "ref": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
     "path": "skills/react-best-practices",
     "license": "MIT",
     "sha256": "e3f2294574b469c7c198373a443a86571012769d0bbeed68854bd55642ec0d7b"
-  },
-  "ui-ux-pro-max": {
-    "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-    "ref": "28b3b8dee8c976df4fa3e94aed4e092ad43fcb03",
-    "path": ".claude/skills/ui-ux-pro-max",
-    "license": "MIT",
-    "sha256": "0e54f87ea382d98cc580b2a72c79a9864c5486943aee9168df131491a6f8f7f1"
   },
   "humanizer": {
     "repo": "https://github.com/blader/humanizer",

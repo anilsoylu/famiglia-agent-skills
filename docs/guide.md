@@ -7,8 +7,8 @@ dev-flow: one stage at a time
 
   plan     risk review, "what if the server dies or scales?",
            a plan file you approve before any code
-  build    frontend-design, ui-ux-pro-max, ui-only,
-           vercel-react-best-practices, tests first for bug fixes
+  build    ui-system, ui-only, vercel-react-best-practices,
+           tests first for bug fixes
   review   inefficiency pass, /review, /simplify
   commit   commit-gate: perf → optimize → security-audit,
            one go/no-go report, never commits; Markdown-only diffs skip it
@@ -72,7 +72,6 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | You say | What runs |
 |---|---|
 | "let's build team invites" | `dev-flow` → plan: risk review, "what if the server dies / scales" check, a plan file for approval |
-| "make this screen look premium" | `ui-ux-pro-max` or `frontend-design`, then `ui-only` while you iterate on the look |
 | "feature's done, what's next?" | `dev-flow` → review: inefficiency review, `/review`, `/simplify` |
 | "ready to commit" / `/commit-gate` | `/perf` → `/optimize` → `/security-audit` on the diff, one go/no-go report. Never commits |
 | "open a PR" / `/cpr` | `clean` → `pr-update`, ends with the PR link |
@@ -118,7 +117,7 @@ cp -R famiglia-agent-skills/skills/* ~/.claude/skills/                   # or yo
 cp famiglia-agent-skills/skills/review/reviewer.md ~/.claude/agents/    # optional, Claude Code only
 ```
 
-Installing replaces any skill you already have with the same name (for example a local `ui-ux-pro-max`).
+Installing replaces any skill you already have with the same name (for example a local `humanizer`).
 
 ## Updating
 

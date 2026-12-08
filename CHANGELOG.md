@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 — 2026-12-08
+- Removed the vendored `frontend-design` (anthropics/skills) and `ui-ux-pro-max` (nextlevelbuilder) skills, their
+  `vendor.json` and lock entries, and their licenses under `LICENSES/`. A replacement design skill comes in a later
+  release.
+- `dev-flow` build stage now points UI work at `/ui-system`; `docs/guide.md` drops the two skills.
+- Upgrade: delete `frontend-design` and `ui-ux-pro-max` from your skills folder if you installed them from here.
+
 ## 1.1.0 — 2026-12-08
 - Lead review in `dev-flow` and the kickoff rules runs `/review` (merge-base diff, the `reviewer` agent on its own
   model) instead of `/code-review <tier>`, which picked its own scope and ran its subagents on the default subagent

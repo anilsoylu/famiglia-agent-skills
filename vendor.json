@@ -57,34 +57,12 @@
       }
     },
     {
-      "repo": "https://github.com/anthropics/skills",
-      "ref": "ca45fc496a3436251f191354091d557da31c15b5",
-      "license": "Apache-2.0",
-      "license_files": [
-        "skills/frontend-design/LICENSE.txt"
-      ],
-      "skills": {
-        "frontend-design": "skills/frontend-design"
-      }
-    },
-    {
       "repo": "https://github.com/vercel-labs/agent-skills",
       "ref": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
       "license": "MIT",
       "license_files": [],
       "skills": {
         "vercel-react-best-practices": "skills/react-best-practices"
-      }
-    },
-    {
-      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "ref": "28b3b8dee8c976df4fa3e94aed4e092ad43fcb03",
-      "license": "MIT",
-      "license_files": [
-        "LICENSE"
-      ],
-      "skills": {
-        "ui-ux-pro-max": ".claude/skills/ui-ux-pro-max"
       }
     },
     {
