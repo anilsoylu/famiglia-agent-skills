@@ -131,6 +131,8 @@ Installing replaces any skill you already have with the same name (for example a
 
 ## Updating
 
-- Installed with `npx skills`: run `npx skills update`. It tracks this repo, so you get a bundled skill's new version
-  once famiglia picks it up.
+- Installed with `npx skills`: run `npx skills update` (`-g` for a global install). It tracks this repo, so you get a
+  bundled skill's new version once famiglia picks it up. It only updates skills you already have: add `--discover` to
+  install skills new in famiglia. `--prune` removes skills famiglia dropped, for project installs only; for a global
+  install, remove them with `npx skills remove -g <name>`.
 - Claude Code plugin: `/plugin marketplace update famiglia`. Codex: `codex plugin marketplace upgrade`.

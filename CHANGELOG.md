@@ -8,8 +8,10 @@
   skill's SKILL.md directly, because five of Emil's skills turn off model invocation.
 - `dev-flow` build stage points UI work at `/ui-flow`.
 - Removed the vendored `frontend-design` (anthropics/skills) and `ui-ux-pro-max` (nextlevelbuilder) skills, their
-  `vendor.json` and lock entries, and their licenses. Delete them from your skills folder if you installed them from
-  here.
+  `vendor.json` and lock entries, and their licenses.
+- Upgrade with `npx skills`: `npx skills update -g --discover` installs the new skills (plain `update` only updates
+  skills you already have), then `npx skills remove -g frontend-design ui-ux-pro-max` if you installed them from here.
+  Plugin installs pick everything up on update.
 - `sync-vendor.py` names a license folder `<owner>-<repo>` whenever another source shares the repo name, not only
   when an earlier one does.
 
