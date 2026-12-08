@@ -12,8 +12,8 @@ dev-flow: one stage at a time
   review   inefficiency pass, /review, /simplify
   commit   commit-gate: perf → optimize → security-audit,
            one go/no-go report, never commits; Markdown-only diffs skip it
-  merge    /cpr (clean → pr-update), then /code-review at the effort
-           review-tier.mjs picks (none skips it), CI waited on in the
+  merge    /cpr (clean → pr-update), then /review (review-tier.mjs
+           picks the tier, none/medium skip it), CI waited on in the
            background or skipped when there is none, then merge;
            pr-ready handles red CI and review threads
   end      production audit + security-audit

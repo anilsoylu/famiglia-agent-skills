@@ -16,7 +16,7 @@ typecheck, lint, whatever its CI runs). Some permission setups block `$(…)` an
 steps below paste the sha and use `Write`. **`<skill-dir>`** is the folder holding this SKILL.md
 (`~/.claude/skills/review` for a Claude Code user install, `.agents/skills/review` for most other agents).
 
-1. **Tier.** `git merge-base origin/<default-branch> HEAD`, then paste the sha:
+1. **Tier.** `git fetch origin`, then `git merge-base origin/<default-branch> HEAD`, and paste the sha:
 
        node <skill-dir>/review-tier.mjs . <sha>
 
@@ -36,20 +36,23 @@ steps below paste the sha and use `Write`. **`<skill-dir>`** is the folder holdi
    one sentence — verbatim when the request is one sentence, otherwise root's one-sentence
    restatement of what was asked and not why — and the tier, and no rationale: a judge that
    has read the justification anchors to it. The requirement is not the rationale; without
-   it a correct diff that does the wrong thing ships.
+   it a correct diff that does the wrong thing ships. It answers in the two sections
+   `reviewer.md` fixes: `1. Correctness` (`C1, C2…`) and `2. Simplification & naming`
+   (`S1, S2…`), each finding labelled `[ADOPT]` (blockers) or `[NOTE]`.
 
-4. **Lint the review.** `Write` the diff and the findings — `[{label, file, line, text}]` — to
+4. **Lint the review.** `Write` the diff and the findings — `[{id, label, severity, file, line, text}]`,
+   plus `cause: "file:line"` for a finding on unchanged code that the change breaks — to
    `/tmp/review/`, then:
 
        node <skill-dir>/review-lint.mjs /tmp/review/diff.patch /tmp/review/findings.json
 
-   It reads the shape of the review and never the code: labels, caps, and whether every cited
-   path is in the diff that was handed over. It reports and exits 0. A mismatch is yours to
+   It reads the shape of the review and never the code: IDs, labels, severities, caps, and
+   whether every cited path is in the diff that was handed over. It reports and exits 0. A mismatch is yours to
    judge and never goes back to the reviewer.
 
-5. **Route.** A `fork` fixes every `[ADOPT]`. Root re-runs the verifier, and a green run
-   closes the finding — nothing re-reviews the fix. **Write** `[NOTE]` findings, including
-   the reviewer's Inefficiency items, under `## Found while working` in the PR body
+5. **Route.** A `fork` fixes every `[ADOPT]`, citing each by ID. Root re-runs the verifier,
+   and a green run closes the finding — nothing re-reviews the fix. **Write** `[NOTE]`
+   findings, by ID and severity, under `## Found while working` in the PR body
    (`pr-update`), or in the final reply when there's no PR; a follow-up nobody wrote down is
    a finding nobody made.
 

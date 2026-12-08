@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-08
+- Lead review in `dev-flow` and the kickoff rules runs `/review` (merge-base diff, the `reviewer` agent on its own
+  model) instead of `/code-review <tier>`, which picked its own scope and ran its subagents on the default subagent
+  model. It is skipped when `/review` already ran in the review stage, and a green verifier closes `[ADOPT]` fixes
+  with no second review.
+- `review`: the reviewer answers in two numbered sections, `1. Correctness` (`C1…`, blocker/should-fix/nit, each with
+  a concrete failure scenario) and `2. Simplification & naming` (`S1…`, only for duplication, removable complexity,
+  wasted work or a misleading name, with evidence). The old Inefficiency section folds into section 2. Blocker means
+  `[ADOPT]`, everything else `[NOTE]`; the `[NOTE]` cap goes from 3 to 6. An empty section says `None`, and a review
+  with no blockers says so. Unchanged code the branch breaks is in scope. The skill fetches before the merge-base, and
+  `review-lint.mjs` checks IDs, severities and an optional `cause` line for findings on unchanged code.
 - `dev-flow` merge: a repo with a local CI script (`ci:local` or `scripts/ci-local.*`) is gated by that script run
   with `--status`, not by GitHub Actions. New failure row for when the desktop Docker host is unreachable.
 
