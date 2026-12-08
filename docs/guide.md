@@ -119,6 +119,21 @@ Two skills remove AI tells. Install both and pick per job, or keep the one you l
 | "who almost paid?", "win back abandoned checkouts" | `almost-paid`: segments, value, an offer per segment, never sends |
 | "this landing page doesn't convert" | `cro` |
 
+## Calling skills in each agent
+
+The skills write `/name` for "the skill named `name`". Each agent calls it its own way:
+
+| Agent | You call a skill | The model calls a skill |
+|---|---|---|
+| Claude Code | `/name` | the Skill tool |
+| Cursor | `/name` | picks it from its description |
+| OpenCode | `@name` | the `skill` tool |
+| Codex | `$name` (or `/skills` to browse) | picks it from its description |
+
+`/kickoff` adds a rule saying this to your working rules, so a model in OpenCode or Codex loads the skill instead of
+typing `/name`. Skills that run other skills in order (`ui-flow`, for example) read their `SKILL.md` files directly,
+which works in every agent.
+
 ## Copy by hand
 
 ```bash

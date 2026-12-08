@@ -104,7 +104,8 @@ session's model. `worker` and `explorer` replace Codex's built-in agents of the 
 prints `needs-models` and exits 2. Then run `opencode models`, ask the user one question per tier with those models as
 the options plus "inherit" (small: `reader`, `writer`; medium: `worker`, `tester`, `explorer`, `researcher`; large:
 `reviewer`), and rerun with `--models small=<id>,medium=<id>,large=<id>`. The choice is saved, so later runs don't
-ask.
+ask. The same run adds the rules file to the `instructions` array in OpenCode's global config (opencode.json), because
+OpenCode doesn't read `@` imports. A status of `manual` means that file isn't plain JSON; tell the user the line to add.
 
 **Cursor:** it reads `~/.claude/agents/` as well, so the Claude Code step covers it.
 
@@ -193,6 +194,7 @@ What should we work on?
 | `scripts/install-hooks.py` says `~/.claude/settings.json` is not valid JSON | Stop the hook step and report the error; never overwrite the file. The user fixes it, then rerun. |
 | `python3` is missing | Skip the hooks and say so in the report; the rules still apply as written. |
 | `scripts/install-agents.py` exits 2 with `needs-models` | Ask the user for the three OpenCode tiers, then rerun with `--models`. |
+| `scripts/install-agents.py` prints `instructions  manual` | The OpenCode config has comments or trailing commas, so the script left it alone. Tell the user to add `"~/.config/kickoff/rules.md"` to its `instructions` array by hand. |
 | `opencode models` fails or lists nothing | Rerun with `--models small=inherit,medium=inherit,large=inherit` and note that every agent uses the session's model. |
 | `gh` is missing or not logged in | Report GitHub as ✗ and tell the user to run `gh auth login`; `/cpr` and merge wait until then. |
 

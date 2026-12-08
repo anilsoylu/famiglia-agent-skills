@@ -1,7 +1,7 @@
 # Working rules
 
-These rules apply to every task in this project, including after `/clear` and in new sessions. They are loaded from the
-project's `CLAUDE.md`, which `/kickoff` wires up.
+These rules apply to every task in this project, including after `/clear` and in new sessions. `/kickoff` wires them
+into the project's `CLAUDE.md` and `AGENTS.md`, and into OpenCode's global `instructions`.
 
 ## Language
 
@@ -75,6 +75,14 @@ thread: keep each row's limits, such as no invented facts in outgoing prose, and
 - Keep sessions short. A long session resends its whole context with every message. When a task is done and the next
   one is unrelated, suggest `/clear` to the user; these rules come back from `CLAUDE.md`.
 - Log friction with a skill or tool (a wrong step, a retry loop, a missing fallback) once with `papercut`, then carry on.
+
+## Calling skills
+
+- `/name` in a skill or in these rules means the skill named `name`, not a command to type. Claude Code and Cursor:
+  `/name` or the Skill tool. OpenCode: the `skill` tool (users write `@name`). Codex: `$name`. In any agent, reading
+  the skill's `SKILL.md` and following it works too.
+- If the skill isn't installed, say so in one line and use the fallback the calling skill gives. Don't guess at a
+  slash command or invent the skill's steps.
 
 ## Testing uses local Docker, never production
 
