@@ -137,8 +137,11 @@ def main():
     if args.target == "opencode":
         rules_path, cfg_file = "~/.config/kickoff/rules.md", config / "opencode.json"
         status, cfg = "created", {"$schema": "https://opencode.ai/config.json"}
-        if (config / "opencode.jsonc").exists():
-            cfg_file, status = config / "opencode.jsonc", "manual"
+        if (config / "opencode.jsonc").exists():  # read only: rewriting it would drop the user's comments
+            cfg_file = config / "opencode.jsonc"
+            lines = cfg_file.read_text(encoding="utf-8").splitlines()
+            listed = any(f'"{rules_path}"' in line and not line.lstrip().startswith("//") for line in lines)
+            status = "present" if listed else "manual"
         elif cfg_file.exists():
             try:
                 cfg = json.loads(cfg_file.read_text())

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 — 2026-12-08
+- `install-agents.py --target opencode` now reads an existing `opencode.jsonc` and reports `present` when
+  `~/.config/kickoff/rules.md` is already in its `instructions`, instead of always printing `manual`. The file is still
+  never rewritten, so its comments stay. (#24)
+
 ## 1.1.2 — 2026-12-08
 - Skills called from other agents: the kickoff rules gain a "Calling skills" section. `/name` means the skill
   `name`; Claude Code and Cursor call it with `/name`, OpenCode with its `skill` tool (`@name`), Codex with `$name`.
