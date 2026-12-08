@@ -9,7 +9,9 @@ is converted to the target's format:
   inherit the session's model.
 - OpenCode: ~/.config/opencode/agents/<name>.md (XDG_CONFIG_HOME is honored), `mode: subagent`, with a `permissions`
   list built from the agent's tools. Models come from --models, or from the choice saved by an earlier run. With
-  neither, the script prints the tiers to choose and exits 2, so the caller can ask the user.
+  neither, the script prints the tiers to choose and exits 2, so the caller can ask the user. OpenCode has no `@`
+  imports in AGENTS.md, so the same run adds ~/.config/kickoff/rules.md to the `instructions` array of
+  <config dir>/opencode.json (created if missing). A file that is not strict JSON is left alone and reported `manual`.
 
 Model tiers come from each agent's Claude `model:` field: haiku = small, sonnet = medium, opus = large.
 
@@ -131,6 +133,26 @@ def main():
                   "large (reviewer). Ask the user, using `opencode models` for the choices, then rerun with "
                   "--models small=ID,medium=ID,large=ID (a value may be 'inherit').")
             return 2
+
+    if args.target == "opencode":
+        rules_path, cfg_file = "~/.config/kickoff/rules.md", config / "opencode.json"
+        status, cfg = "created", {"$schema": "https://opencode.ai/config.json"}
+        if (config / "opencode.jsonc").exists():
+            cfg_file, status = config / "opencode.jsonc", "manual"
+        elif cfg_file.exists():
+            try:
+                cfg = json.loads(cfg_file.read_text())
+                if not isinstance(cfg.get("instructions", []), list):
+                    raise ValueError
+                status = "present" if rules_path in cfg.get("instructions", []) else "added"
+            except (ValueError, AttributeError):  # JSONC comments, trailing commas, a non-object root or non-list
+                status = "manual"
+        if status in ("created", "added"):
+            cfg["instructions"] = cfg.get("instructions", []) + [rules_path]
+            if not args.dry_run:
+                config.mkdir(parents=True, exist_ok=True)
+                cfg_file.write_text(json.dumps(cfg, indent=2) + "\n")
+        print(f"instructions  {status} ({cfg_file})" + (f': add "{rules_path}" to instructions' if status == "manual" else ""))
 
     plan = []
     for src in SOURCES:

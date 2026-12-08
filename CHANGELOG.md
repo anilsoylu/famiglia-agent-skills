@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.2 — 2026-12-08
+- Skills called from other agents: the kickoff rules gain a "Calling skills" section. `/name` means the skill
+  `name`; Claude Code and Cursor call it with `/name`, OpenCode with its `skill` tool (`@name`), Codex with `$name`.
+  A missing skill is reported in one line and its fallback used, instead of a guessed slash command. `docs/guide.md`
+  has the same table.
+- `install-agents.py --target opencode` adds `~/.config/kickoff/rules.md` to the `instructions` array of OpenCode's
+  global `opencode.json`, because OpenCode doesn't read `@` imports. A config that isn't plain JSON is left alone and
+  reported as `manual`.
+- Upgrade: run `/kickoff` once (or `python3 skills/kickoff/scripts/profile.py render`) to re-render your rules file.
+  OpenCode users also rerun `install-agents.py --target opencode`.
+
 ## 1.1.1 — 2026-12-08
 - Design now comes from Emil Kowalski. All 21 skills from `emilkowalski/skills` are bundled, pinned at `f2a50de`,
   under a new "Design (Emil Kowalski)" group in `docs/skills.md`.
