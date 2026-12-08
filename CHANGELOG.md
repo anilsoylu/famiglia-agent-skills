@@ -11,6 +11,8 @@
   `[ADOPT]`, everything else `[NOTE]`; the `[NOTE]` cap goes from 3 to 6. An empty section says `None`, and a review
   with no blockers says so. Unchanged code the branch breaks is in scope. The skill fetches before the merge-base, and
   `review-lint.mjs` checks IDs, severities and an optional `cause` line for findings on unchanged code.
+- `dev-flow` merge: a repo with a local CI script (`ci:local` or `scripts/ci-local.*`) is gated by that script run
+  with `--status`, not by GitHub Actions. New failure row for when the desktop Docker host is unreachable.
 
 ## 1.0.1 — 2026-12-02
 - The repo is now `anilsoylu/famiglia-agent-skills` (old URLs redirect). The plugin and marketplace name stay `famiglia`.
