@@ -7,7 +7,7 @@ dev-flow: one stage at a time
 
   plan     risk review, "what if the server dies or scales?",
            a plan file you approve before any code
-  build    frontend-design, ui-ux-pro-max, ui-only,
+  build    ui-flow (Emil Kowalski's design flows), ui-only,
            vercel-react-best-practices, tests first for bug fixes
   review   inefficiency pass, /review, /simplify
   commit   commit-gate: perf → optimize → security-audit,
@@ -72,13 +72,22 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | You say | What runs |
 |---|---|
 | "let's build team invites" | `dev-flow` → plan: risk review, "what if the server dies / scales" check, a plan file for approval |
-| "make this screen look premium" | `ui-ux-pro-max` or `frontend-design`, then `ui-only` while you iterate on the look |
 | "feature's done, what's next?" | `dev-flow` → review: inefficiency review, `/review`, `/simplify` |
 | "ready to commit" / `/commit-gate` | `/perf` → `/optimize` → `/security-audit` on the diff, one go/no-go report. Never commits |
 | "open a PR" / `/cpr` | `clean` → `pr-update`, ends with the PR link |
 | "merge to master" | `dev-flow` → merge: `/cpr`, then waits for green checks, merges and pulls |
 | "fix CI", "address the reviews" | `pr-ready` |
 | "is it production ready?" | `dev-flow` → end: production audit with a scorecard and the "server dies / scale" answers |
+
+**Design** (Emil Kowalski's skills, flows from [aiforui.dev](https://aiforui.dev/skills))
+
+| You say | What runs |
+|---|---|
+| "build a share menu, not sure how it should look" | `ui-flow` → build something new: `/prototype` (stops for your pick) → `/animate` → `/break-ui` → `/review-animations` → `/learn-taste` |
+| "the app works but the motion feels off" | `ui-flow` → fix an existing app: `/remove-animations` → `/improve-animations` → `/find-animation-opportunities` → `/animate` → `/animation-performance` |
+| "build a filters drawer for mobile" | `ui-flow` → build for mobile: `/pick-ui-library` → `/gestures` → `/mobile-native` → `/animation-performance` |
+| "polish the app" | `ui-flow` → polish: `/break-ui` → `/fix-layout-shift` → `/mobile-native` → `/review-animations` → `/emil-design-eng` |
+| "animate this", "it stutters", "what's that called?" | the one matching skill, no flow (`/ask-emil` names it if unsure) |
 
 **SEO**
 
@@ -118,10 +127,12 @@ cp -R famiglia-agent-skills/skills/* ~/.claude/skills/                   # or yo
 cp famiglia-agent-skills/skills/review/reviewer.md ~/.claude/agents/    # optional, Claude Code only
 ```
 
-Installing replaces any skill you already have with the same name (for example a local `ui-ux-pro-max`).
+Installing replaces any skill you already have with the same name (for example a local `humanizer`).
 
 ## Updating
 
-- Installed with `npx skills`: run `npx skills update`. It tracks this repo, so you get a bundled skill's new version
-  once famiglia picks it up.
+- Installed with `npx skills`: run `npx skills update` (`-g` for a global install). It tracks this repo, so you get a
+  bundled skill's new version once famiglia picks it up. It only updates skills you already have: add `--discover` to
+  install skills new in famiglia. `--prune` removes skills famiglia dropped, for project installs only; for a global
+  install, remove them with `npx skills remove -g <name>`.
 - Claude Code plugin: `/plugin marketplace update famiglia`. Codex: `codex plugin marketplace upgrade`.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.1 — 2026-12-08
+- Design now comes from Emil Kowalski. All 21 skills from `emilkowalski/skills` are bundled, pinned at `f2a50de`,
+  under a new "Design (Emil Kowalski)" group in `docs/skills.md`.
+- New `ui-flow`: picks one of the four aiforui.dev flows (build something new, fix an existing app, build for mobile,
+  polish) from the user's need and runs its skills in order, stopping where the user has to pick. Each step reads the
+  skill's SKILL.md directly, because five of Emil's skills turn off model invocation.
+- `dev-flow` build stage points UI work at `/ui-flow`.
+- Removed the vendored `frontend-design` (anthropics/skills) and `ui-ux-pro-max` (nextlevelbuilder) skills, their
+  `vendor.json` and lock entries, and their licenses.
+- Upgrade with `npx skills`: `npx skills update -g --discover` installs the new skills (plain `update` only updates
+  skills you already have), then `npx skills remove -g frontend-design ui-ux-pro-max` if you installed them from here.
+  Plugin installs pick everything up on update.
+- `sync-vendor.py` names a license folder `<owner>-<repo>` whenever another source shares the repo name, not only
+  when an earlier one does.
+
 ## 1.1.0 — 2026-12-08
 - Lead review in `dev-flow` and the kickoff rules runs `/review` (merge-base diff, the `reviewer` agent on its own
   model) instead of `/code-review <tier>`, which picked its own scope and ran its subagents on the default subagent
