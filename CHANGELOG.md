@@ -9,8 +9,8 @@
   its first question.
 - `dev-flow`'s local-CI failure row no longer names one machine's setup; `seo-agency` drops a reference to a folder that
   never existed; `AGENTS.md` lists `ui-flow` as an own skill.
-- Upgrade: run `/kickoff` once (or `python3 skills/kickoff/scripts/profile.py render`) to re-render the rules file, and
-  copy `skills/review/reviewer.md` over `~/.claude/agents/reviewer.md` (kickoff never overwrites an installed agent).
+- Upgrade: copy `skills/review/reviewer.md` over `~/.claude/agents/reviewer.md` (kickoff never overwrites an
+  installed agent).
 
 ## 1.1.3 — 2026-12-08
 - `install-agents.py --target opencode` now reads an existing `opencode.jsonc` and reports `present` when
