@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.4 — 2026-12-09
+- kickoff rules: the finishing step's merge needs no extra confirmation; deploy still only on request, and a repo
+  whose merge deploys on its own (CI on push, Coolify or Vercel watching the branch) still asks before merging. `dev-flow`
+  accepts the project's rules as the request to commit, push or merge.
+- reviewer: no 0–100 scoring; a blocker it cannot confirm is reported as an unverified should-fix `[NOTE]` instead of
+  dropped; more than 5 blockers makes the verdict RETHINK, and `/review` sends a RETHINK to the user instead of a fork.
+- `suck-codebase` stops after 3 check passes (4 subagents each) unless the user says to go on, and says so when it asks
+  its first question.
+- `dev-flow`'s local-CI failure row no longer names one machine's setup; `seo-agency` drops a reference to a folder that
+  never existed; `AGENTS.md` lists `ui-flow` as an own skill.
+- Upgrade: run `/kickoff` once (or `python3 skills/kickoff/scripts/profile.py render`) to re-render the rules file, and
+  copy `skills/review/reviewer.md` over `~/.claude/agents/reviewer.md` (kickoff never overwrites an installed agent).
+
 ## 1.1.3 — 2026-12-08
 - `install-agents.py --target opencode` now reads an existing `opencode.jsonc` and reports `present` when
   `~/.config/kickoff/rules.md` is already in its `instructions`, instead of always printing `manual`. The file is still
