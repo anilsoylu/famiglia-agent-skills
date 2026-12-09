@@ -1,9 +1,8 @@
 # Changelog
 
 ## 1.1.4 — 2026-12-09
-- kickoff rules: the finishing step's merge needs no extra confirmation; deploy still only on request, and a repo
-  whose merge deploys on its own (CI on push, Coolify or Vercel watching the branch) still asks before merging. `dev-flow`
-  accepts the project's rules as the request to commit, push or merge.
+- `dev-flow` accepts the project's rules, not only the user's words, as the request to commit, push or merge, so a
+  user's own rules file can let the finishing step merge without asking. The kickoff rules template is unchanged.
 - reviewer: no 0–100 scoring; a blocker it cannot confirm is reported as an unverified should-fix `[NOTE]` instead of
   dropped; more than 5 blockers makes the verdict RETHINK, and `/review` sends a RETHINK to the user instead of a fork.
 - `suck-codebase` stops after 3 check passes (4 subagents each) unless the user says to go on, and says so when it asks

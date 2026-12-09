@@ -102,11 +102,8 @@ thread: keep each row's limits, such as no invented facts in outgoing prose, and
 ## Finishing a task
 
 When a unit of work is finished, run `/dev-flow`: it gates code diffs, commits, opens the PR with `/cpr`, runs a lead
-review when code or scripts changed, and merges. This rule is the user's request for that merge: don't ask before it.
-Deploy only when the user asks. The exception is a repo where a merge to the default branch deploys on its own (a CI
-workflow on push, or a platform such as Coolify or Vercel watching the branch, as the repo or its `CLAUDE.md` shows):
-there the merge is a deploy, so ask before merging. Its docs-first steps cover a new library and its end stage the full security audit.
-Without the skill: commit, then `/cpr`, then a lead review for code changes, then
+review when code or scripts changed, and merges. Its docs-first steps cover a new library and its end stage the full
+security audit. Without the skill: commit, then `/cpr`, then a lead review for code changes, then
 `gh pr merge --squash --delete-branch`.
 
 - Lead review runs `/review`: its review-tier.mjs picks the tier, `none` or `medium` skip the reviewer, otherwise the

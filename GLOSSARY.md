@@ -5,7 +5,7 @@ A set of agent skills and the working rules that drive them, shipped as one repo
 ## Language
 
 **Finished unit of work**:
-A change that has passed its gate, been committed, opened as a PR, reviewed when code changed, and merged. Deploy is not part of it.
+A change that has passed its gate, been committed, opened as a PR and reviewed when code changed. It includes the merge only when the user or their rules ask for it, and never the deploy.
 _Avoid_: Done, shipped
 
 **Own skill**:
