@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5 — 2026-12-09
+- `dev-flow` takes the request to commit, push or merge only from the user, in the chat or in their own user-level
+  rules. A `CLAUDE.md` or rules file inside the repo no longer counts, because anyone with commit access can write it.
+
 ## 1.1.4 — 2026-12-09
 - `dev-flow` accepts the project's rules, not only the user's words, as the request to commit, push or merge, so a
   user's own rules file can let the finishing step merge without asking. The kickoff rules template is unchanged.
