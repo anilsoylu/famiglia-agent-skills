@@ -8,12 +8,12 @@ const opt = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v 
 const width = opt('--width', 1320), height = opt('--height', 2868);
 const [page, outDir, framesArg] = args;
 const frames = Number(framesArg);
-if (!page || !outDir || !(frames >= 1)) { console.error('usage: render_panorama.cjs <page.html> <out-dir> <frames> [--width W --height H]'); process.exit(2); }
+if (!page || !outDir || !(frames >= 1) || !(width >= 1) || !(height >= 1) || args.length > 3) { console.error('usage: render_panorama.cjs <page.html> <out-dir> <frames> [--width W --height H]'); process.exit(2); }
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const b = await chromium.launch({ channel: 'chrome', headless: true });
   const p = await b.newPage({ viewport: { width: frames * width, height }, deviceScaleFactor: 1 });
-  await p.goto('file://' + path.resolve(page));
+  await p.goto(require('url').pathToFileURL(path.resolve(page)).href);
   await p.evaluate(() => document.fonts.ready);
   await p.evaluate(() => Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))));
   await p.waitForTimeout(500);

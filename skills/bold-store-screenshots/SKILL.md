@@ -17,7 +17,8 @@ not done.
 - **Raw captures**: one PNG per scene per locale at the store size (1320x2868 for iPhone 6.9").
   Look for existing ones (`goldie/out/raw/<device>/<locale>/`, fastlane's screenshots folder, a
   screenshots folder). If new ones are needed, they come from the app's own capture flow on ONE
-  simslim-slimmed, headless simulator (see the `ios-simulator-ops` skill); don't boot several.
+  headless simulator (`xcrun simctl boot`, then `xcrun simctl io <udid> screenshot`; slim it with
+  simslim first if it is installed); don't boot several.
 - **Brand**: colour tokens, type, icon, mascot or character drawing code (search the repo for
   brand tokens, `Theme`, an icon generator, a mascot file).
 - **Copy**: the store listing per locale (`metadata/<locale>.md` or similar) so headlines echo the
@@ -25,7 +26,8 @@ not done.
 - **Device frame**: the goldie plugin, if installed, ships iPhone 17 Pro bezels derived from a Figma community file
   (in Claude Code: `~/.claude/plugins/cache/goldie/goldie/*/assets/17-pro-{silver,blue,orange}.png`, 606x1252 with
   a transparent screen, CC BY 4.0 Kelly Hu). Use the PNG only; credit it in the generator's README.
-  Clip the capture to a ~112px radius at 1040px wide so square corners don't poke out.
+  Clip the capture to a ~112px radius at 1040px wide so square corners don't poke out. Without
+  goldie, use the user's own bezel or an unframed capture with rounded corners.
 
 ## Workflow
 
@@ -90,7 +92,7 @@ and system Chrome (`chromium.launch({channel: 'chrome', headless: true})`). Bund
 - `scripts/render_panorama.cjs <page.html> <out-dir> <frames>`: renders a `frames*1320 x 2868`
   page and slices it into `01.png … NN.png` plus `panorama.png`.
 - `scripts/finalize.py <out-dir>`: flattens to RGB (the store rejects alpha), checks every frame is
-  exactly 1320x2868, writes `overview.png` (a scaled strip) and `thumbs.png` (frames at 200px).
+  exactly 1320x2868 (pass `--width/--height` for other sizes), writes `overview.png` (a scaled strip) and `thumbs.png` (frames at 200px).
 
 If your agent has subagents (a `worker` in Claude Code), delegate the HTML/CSS and generator code to one with a full brief (concept, per-frame
 ideas, inputs, paths, these rules); the main thread directs and critiques. Keep generators per-locale
@@ -124,12 +126,11 @@ Keep earlier versions' folders (`out/<locale>-v1/`, `out/<locale>-v2/`) for comp
 
 App Store Connect also asks for wide artwork beside the screenshots. Make it with the same concept
 and pipeline (`scripts/render_panorama.cjs` with `--width/--height` and 1 frame), as part of the same set,
-not as an afterthought. Sizes as App Store Connect listed them in Dec 2026 (always re-read the upload
-panel, because they change):
+not as an afterthought. Run `scripts/finalize.py` with the same `--width/--height` on the result.
 
 Sizes and art safe areas from Apple's Creative assets specifications
 (developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/),
-checked Dec 2026:
+checked Dec 2026; re-read the upload panel, because they change:
 
 | Slot | Ratio | Size (px) | Art safe area (w × h at x, y) | Format |
 |---|---|---|---|---|
@@ -139,7 +140,8 @@ checked Dec 2026:
 
 - The safe areas are small (the universal one is about a quarter of the width). The key subject and
   any text go inside them. Everything outside is "auxiliary art": background and atmosphere only,
-  because devices crop it. Draw the safe area as an overlay in a `--debug` render, and remind the
+  because devices crop it. Give the page its own debug toggle (for example a `?debug` query) that draws the safe area as
+  an overlay, render once with it, and remind the
   user to check the Preview tool in App Store Connect.
 - Make a universal asset first. Then make a header and a search asset of their own only when the
   universal crop doesn't work well in those slots. Re-lay the page out for each ratio rather than
@@ -168,7 +170,7 @@ on Arabic. Then upload is the user's call.
 | `scripts/render_panorama.cjs` can't find `playwright` | `npm i -g playwright`, then run it with `NODE_PATH=$(npm root -g)` |
 | Chrome won't launch (`channel: 'chrome'`) | Install Google Chrome, or drop `channel` and run `npx playwright install chromium` |
 | `scripts/fetch_references.sh` gets 0 images for a slug | The slug is wrong or the site moved; open before.click/explore and re-check the image URL pattern in `references/before-click-notes.md` |
-| `scripts/finalize.py` reports a wrong size | The page isn't exactly `frames*1320` wide; fix the page's width and margins, never resize the frame |
+| `scripts/finalize.py` reports a wrong size | The page doesn't match the `--width`/`--height` passed to both scripts; fix the page's size and margins, never resize the frame |
 | WARNING broken images | A capture path in the page is wrong or relative to the wrong folder; fix it before critiquing |
 | No raw captures and no way to make them | Ask the user for captures at the store size; don't upscale smaller screenshots |
 | The user rejects the set as template-like | Go back to step 2 with new references and a different medium, not a recolour |
