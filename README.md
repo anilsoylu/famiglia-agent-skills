@@ -10,6 +10,8 @@ reading as AI. For Claude Code, Codex, Cursor, OpenCode and any agent that suppo
 - `ui-flow`: runs Emil Kowalski's design flows (build something new, fix an existing app, build for mobile, polish)
   with his skills, which ship bundled.
 - `seo-agency`: runs a site's SEO in stages, with a weekly Search Console loop and state kept in `agency/`.
+- `bold-store-screenshots`: designs and renders an original App Store screenshot set and header art from an app's
+  raw captures, then localizes it.
 - `no-tropes` and `humanizer`: strip AI tells from PR bodies, commit messages and docs the agent writes.
 
 ## Install
@@ -63,8 +65,8 @@ All the tables (code, design, SEO, writing, growth): [docs/guide.md](docs/guide.
 
 ## What's inside
 
-famiglia is twelve skills of its own (`dev-flow`, `review`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
-`find-state-machines`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `kickoff`) plus the best
+famiglia is thirteen skills of its own (`dev-flow`, `review`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
+`find-state-machines`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `bold-store-screenshots`, `kickoff`) plus the best
 skills they hand work to, bundled unchanged from their authors. `kickoff` can also install subagents (Claude Code, Codex,
 OpenCode) and two hooks (Claude Code only). The full list is in [docs/skills.md](docs/skills.md); how it all fits together is in
 [docs/guide.md](docs/guide.md).
@@ -72,7 +74,7 @@ OpenCode) and two hooks (Claude Code only). The full list is in [docs/skills.md]
 ## Contributing
 
 Issues and PRs are welcome. [AGENTS.md](AGENTS.md) explains the layout, the scripts and the evals. In short: edit our
-twelve skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
+thirteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
 our own skills: numbered steps, an `## If something fails` table, a description of at most 60 words, and a SKILL.md
 under 500 lines.
 

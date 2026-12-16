@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.6 — 2026-12-16
+- New `bold-store-screenshots`: designs and renders an original App Store screenshot set (1320x2868) and the wide
+  header/search art from an app's raw captures. It picks a concept from the app's own world after looking at
+  before.click references, builds HTML/CSS rendered headless with Playwright and system Chrome, critiques every frame
+  at full and thumbnail size, and localizes the set per store locale once English is approved. Bundled scripts fetch
+  references, render and slice a panorama, and flatten and size-check the frames.
+
 ## 1.1.5 — 2026-12-09
 - `dev-flow` takes the request to commit, push or merge only from the user, in the chat or in their own user-level
   rules. A `CLAUDE.md` or rules file inside the repo no longer counts, because anyone with commit access can write it.
