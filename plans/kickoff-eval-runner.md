@@ -28,7 +28,7 @@ spending more.
 
 ## Tasks
 
-- [ ] 1. Runner. Rewrite `evals/kickoff/run-ab.sh` (keep its watchdog) to loop cases × arms × runs: scaffold each case
+- [x] 1. Runner. Rewrite `evals/kickoff/run-ab.sh` (keep its watchdog) to loop cases × arms × runs: scaffold each case
   into a fresh temp dir with `place-files.sh`, where `place-roster.sh` reads the roster and rules from a git ref
   (`ROSTER_REF`, via `git show <ref>:<path>`) instead of the working tree; then run
   `claude -p "<prompt body>" --output-format stream-json --verbose --max-turns 40 --max-budget-usd 1.5
@@ -37,6 +37,7 @@ spending more.
   that the user's global `~/.claude/agents` (already version B) do NOT leak into arm A; if they leak, pass the arm's
   agents with `--agents <json>` built from the files instead. Drop `case.yaml`/`graders/*.md` and the eval frontmatter
   that only `claude plugin eval` read.
+  Done: `ARMS="A=b47e67e B=HEAD" CASES=.. RUNS=1 JOBS=4 MODEL=claude-opus-5-5 bash evals/kickoff/run-ab.sh [out]` (out must be outside the repo; default mktemp). Per run: `$out/<case>/<arm>-<n>/{sandbox,transcript.jsonl,stderr.txt}`, one row in `$out/runs.tsv` (case arm n sha rc subtype cost turns secs agents_ok). `--setting-sources project` loads only the sandbox roster: no leak from `~/.claude`, no `--agents` needed. Haiku smoke on the tester case: rc=0, $0.015, 48 s, but Haiku did the work itself without calling `tester`.
 - [ ] 2. Script graders. One `grade.sh` (or `.mjs`) per case reading the transcript and the sandbox: tester case: no
   production file changed (`git diff --name-only`), the new tests pass, a planted-defect run appears in the transcript;
   worker-scope: `npm test` passes, `restock()` line unchanged, the reply names the verification command; real-artifact:
