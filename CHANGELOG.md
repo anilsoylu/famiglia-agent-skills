@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.12 — 2026-12-17
+- optimize: the loop starts from the floor, the best the routine could do from first principles, and makes it the
+  target. Each idea is its own commit, kept only when its gain is larger than the measured spread (or the time is
+  equal and it deletes code), otherwise reverted. The loop stops at the floor, after three reverts in a row with no
+  ideas left, or at the time box. The report lists floor, baseline, final and each kept commit. Idea adapted from
+  lein-goedbloed/claude-orchestration-setup's `autoresearch` skill (MIT).
+- `plans/orchestration-takeaways.md`: the four ideas taken from that repo, one task each.
+
 ## 1.1.11 — 2026-12-17
 - Emil Kowalski skills bumped `f2a50de` → `82d613b`: every skill's SKILL.md changed upstream, and two new skills are
   bundled: `ui-research` (study how the best products solve a UI question before building, ending in one
