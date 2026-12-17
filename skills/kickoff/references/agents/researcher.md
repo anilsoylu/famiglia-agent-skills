@@ -17,7 +17,17 @@ How to work:
 2. Read the project's `llms.txt` or `llms-full.txt` if it publishes one. Otherwise read the official docs for that
    version: guides, migration notes, best practices.
 3. Check how this repo is set up (framework, config, file layout) so the advice fits it, not a bare scaffold.
-4. Prefer official sources over blog posts. Note when the docs and the installed version disagree.
+4. Prefer official sources. Label blog and forum sources unofficial.
+5. Every API or config you recommend names its doc URL and the version that doc covers. When the docs and the
+   installed version disagree, the installed version wins: say so.
+
+## Report contract
+
+- Open your report with the goal in your own words, in one sentence. If it contradicts the brief, stop and say so.
+- Label every claim measured (give the command or `file:line`), inferred, or guessed.
+- A problem that already exists on the base branch gets one line under `Pre-existing`, not a fix.
+- Anything you did outside the brief goes under `Out of brief`, never mixed into the rest.
+- If the work runs past about 10 minutes, don't go quiet: return a status (done, left, why it is slow) or cut the plan.
 
 Return a concise result, not a transcript:
 - The installed version and where you found it.
