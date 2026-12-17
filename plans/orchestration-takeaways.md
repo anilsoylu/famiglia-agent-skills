@@ -63,7 +63,10 @@ session (the cmux + `/clear` plan flow covers it), the heavy-run memory queue, a
   - Main thread: `cleanupPeriodDays` 30 → 365 in `~/.claude/settings.json`, after showing the diff and asking.
   - Verify: one week's totals match a manual `jq` sum.
 
-- [ ] 4. `feat(review): two lenses at xhigh` (worker, then one review eval run)
+- [x] 4. `feat(review): two lenses at xhigh` (worker, then one review eval run)
+  - Done in 1.1.15 (main thread, docs only). Eval `route-review-the-branch` 3+3 runs: with 1.00 / without 0.50 before and
+    after. Live two-reviewer spawn not run (cost); tier + lint checked by hand. Pending after merge: release v1.1.15 and
+    copy `skills/review/reviewer.md` to `~/.claude/agents/reviewer.md`. Plan complete.
   - `skills/review/SKILL.md` step 3: at `xhigh`, two fresh `reviewer`s in parallel with the same inputs plus a lens.
     Lens A: correctness, data integrity, security, cost at 100x load. Lens B: the requirement, the critical path,
     tests that really assert, the project's rules files. Root merges, drops duplicates, renumbers `C1..`/`S1..` so
