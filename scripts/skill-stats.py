@@ -121,15 +121,23 @@ def scan(path: Path, project: str, since: str) -> list[dict]:
     return [ev for ev in events if not ev.pop("failed", False)] + spawns
 
 
-def read_transcripts(root: Path, since: str) -> list[dict]:
+def transcript_paths(root: Path, since: str, project: str = ""):
+    """Yield (project dir name, path) for every main and subagent transcript touched since `since`; skip dangling links."""
     cutoff = datetime.fromisoformat(since).replace(tzinfo=timezone.utc).timestamp() if since else 0
-    events = []
-    for project_dir in sorted(p for p in root.iterdir() if p.is_dir()):
-        project = hashlib.sha256(project_dir.name.encode()).hexdigest()[:12]
+    for project_dir in sorted(p for p in root.iterdir() if p.is_dir() and project.lower() in p.name.lower()):
         for path in sorted(project_dir.glob("*.jsonl")) + sorted(project_dir.glob("*/subagents/*.jsonl")):
             if path.exists() and path.stat().st_mtime >= cutoff:
-                events += scan(path, project, since)
-    return events
+                yield project_dir.name, path
+
+
+def read_transcripts(root: Path, since: str) -> list[dict]:
+    return [ev for name, path in transcript_paths(root, since)
+            for ev in scan(path, hashlib.sha256(name.encode()).hexdigest()[:12], since)]
+
+
+def week_of(day: datetime, week_start: int) -> str:
+    """Start date of the week holding `day`, weeks starting on weekday `week_start` (0 = Monday)."""
+    return (day - timedelta(days=(day.weekday() - week_start) % 7)).strftime("%Y-%m-%d")
 
 
 def median(values: list) -> str:
@@ -174,40 +182,35 @@ def report(events: list[dict]) -> None:
 
 def weekly(root: Path, since: str, project: str = "", week_start: int = 0) -> dict:
     """Per-week token totals from the assistant calls of every transcript (main and subagent), each call once."""
-    cutoff = datetime.fromisoformat(since).replace(tzinfo=timezone.utc).timestamp() if since else 0
     weeks, seen = defaultdict(lambda: {"calls": 0, "out": 0, "write": 0, "reread": 0,
                                        "models": Counter(), "agents": Counter()}), set()
-    for project_dir in sorted(p for p in root.iterdir() if p.is_dir() and project.lower() in p.name.lower()):
-        for path in sorted(project_dir.glob("*.jsonl")) + sorted(project_dir.glob("*/subagents/*.jsonl")):
-            if not path.exists() or path.stat().st_mtime < cutoff:
-                continue
-            agent = "main"
-            if path.parent.name == "subagents":
-                try:
-                    agent = json.loads(path.with_suffix(".meta.json").read_text()).get("agentType") or "general-purpose"
-                except (OSError, ValueError):
-                    agent = "general-purpose"
-            with path.open(encoding="utf-8", errors="replace") as fh:
-                for line in fh:
-                    if '"type":"assistant"' not in line:
-                        continue
-                    d = json.loads(line)
-                    msg = d.get("message") or {}
-                    usage, ts = msg.get("usage"), d.get("timestamp") or ""
-                    key = f"{msg.get('id')}|{d.get('requestId')}"
-                    if d.get("type") != "assistant" or not usage or msg.get("model") == "<synthetic>" \
-                            or ts < since or key in seen:
-                        continue
-                    seen.add(key)
-                    day = datetime.fromisoformat(ts[:10])
-                    w = weeks[(day - timedelta(days=(day.weekday() - week_start) % 7)).strftime("%Y-%m-%d")]
-                    out = usage.get("output_tokens") or 0
-                    w["calls"] += 1
-                    w["out"] += out
-                    w["write"] += usage.get("cache_creation_input_tokens") or 0
-                    w["reread"] += usage.get("cache_read_input_tokens") or 0
-                    w["models"][str(msg.get("model")).removeprefix("claude-")] += out
-                    w["agents"][agent] += out
+    for _, path in transcript_paths(root, since, project):
+        agent = "main"
+        if path.parent.name == "subagents":
+            try:
+                agent = json.loads(path.with_suffix(".meta.json").read_text()).get("agentType") or "general-purpose"
+            except (OSError, ValueError):
+                agent = "general-purpose"
+        with path.open(encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                if '"type":"assistant"' not in line:
+                    continue
+                d = json.loads(line)
+                msg = d.get("message") or {}
+                usage, ts = msg.get("usage"), d.get("timestamp") or ""
+                key = f"{msg.get('id')}|{d.get('requestId')}"
+                if d.get("type") != "assistant" or not usage or msg.get("model") == "<synthetic>" \
+                        or ts < since or key in seen:
+                    continue
+                seen.add(key)
+                w = weeks[week_of(datetime.fromisoformat(ts[:10]), week_start)]
+                out = usage.get("output_tokens") or 0
+                w["calls"] += 1
+                w["out"] += out
+                w["write"] += usage.get("cache_creation_input_tokens") or 0
+                w["reread"] += usage.get("cache_read_input_tokens") or 0
+                w["models"][str(msg.get("model")).removeprefix("claude-")] += out
+                w["agents"][agent] += out
     return dict(sorted(weeks.items()))
 
 
@@ -221,7 +224,7 @@ def git_commits(week_start: int) -> dict | None:
     for line in log.splitlines():
         when, email = line.split(" ", 1)
         day = datetime.fromisoformat(when).astimezone(timezone.utc).replace(tzinfo=None)
-        commits[(day - timedelta(days=(day.weekday() - week_start) % 7)).strftime("%Y-%m-%d")][email != "noreply@anthropic.com"] += 1
+        commits[week_of(day, week_start)][email != "noreply@anthropic.com"] += 1
     return commits
 
 
