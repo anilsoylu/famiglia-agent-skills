@@ -1,30 +1,82 @@
 #!/usr/bin/env bash
-# Run the kickoff eval for one checkout under hard time limits, so a looping run cannot go unnoticed.
-# Usage: run-ab.sh <repo checkout> <output dir> [per-run limit s, default 600] [total limit s, default 2700]
-# Per-run: the log has shown no new line for that long. Total: wall clock since start. Either one kills the whole
-# process group, prints `TIMEOUT <case>` (the last kickoff case seen in the log) and exits 124.
-# The eval itself also has max_turns and timeout_seconds in each prompt.md and --max-cost-usd (set EVAL_MAX_COST).
-# RUN_AB_CMD replaces the eval command (used to test the kill path).
+# A/B runner for the kickoff roster: every case x arm x run is one `claude -p` session in a fresh sandbox whose agents
+# and rules come from the arm's git ref. Usage: run-ab.sh [out dir]   (default: mktemp -d; must be outside the repo)
+# Env: ARMS="A=b47e67e B=HEAD" CASES (default all) RUNS=1 JOBS=4 MODEL STALL=600 TOTAL=2700 CLAUDE_BIN=claude
+# Output: $out/runs.tsv (case arm n sha rc subtype cost turns secs agents_ok), $out/run.log, per-run transcript.jsonl.
+# Watchdog: the matrix runs in its own process group; when TOTAL seconds pass, or no transcript/log byte arrives for
+# STALL seconds, the group gets TERM then KILL, `TIMEOUT <case> <arm>-<n>` is printed per run in flight, exit 124.
 set -u
-repo=$(cd "${1:?repo checkout}" && pwd); out=${2:?output dir}; per=${3:-600}; total=${4:-2700}
-mkdir -p "$out"; out=$(cd "$out" && pwd); log="$out/run.log"; : > "$log"
-cases=$(ls "$repo/evals/kickoff" | grep -v '\.sh$' | paste -sd'|' -)
-cmd=${RUN_AB_CMD:-"claude plugin eval . --tag kickoff --model ${EVAL_MODEL:-claude-opus-5-5} --runs ${EVAL_RUNS:-2} -j ${EVAL_JOBS:-2} --ablation none --scaffold --trust-plugin --allow-tools Bash Write Edit --no-publish --output-dir $out --max-cost-usd ${EVAL_MAX_COST:-20}"}
-set -m  # job control: the background job gets its own process group
-(cd "$repo" && exec bash -c "$cmd") >"$log" 2>&1 &
+here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
+ARMS=${ARMS:-"A=b47e67e B=HEAD"}; RUNS=${RUNS:-1}; JOBS=${JOBS:-4}; MODEL=${MODEL:-claude-opus-5-5}
+STALL=${STALL:-600}; TOTAL=${TOTAL:-2700}; CLAUDE_BIN=${CLAUDE_BIN:-claude}
+CASES=${CASES:-$(cd "$here" && ls -d */ | tr -d /)}
+out=${1:-$(mktemp -d)}
+case "$(cd "$(dirname "$out")" && pwd)/$(basename "$out")/" in "$root"/*)
+  echo "out dir must be outside $root (CLAUDE.md would leak into sandboxes)" >&2; exit 2;; esac
+mkdir -p "$out"; out=$(cd "$out" && pwd)
+: > "$out/runs.tsv"; : > "$out/run.log"; : > "$out/arms.txt"
+arms=""
+for a in $ARMS; do
+  sha=$(git -C "$root" rev-parse --verify -q "${a#*=}^{commit}") || { echo "bad ref ${a#*=}" >&2; exit 2; }
+  echo "${a%%=*} ${a#*=} $sha" >> "$out/arms.txt"; arms="$arms ${a%%=*}=$sha"
+done
+say() { echo "$*" | tee -a "$out/run.log"; }
+
+run_one() { # case arm sha n
+  local c=$1 arm=$2 sha=$3 n=$4 d="$out/$1/$2-$4" t0=$SECONDS rc
+  mkdir -p "$d/sandbox"; touch "$d/running"; say "START $c $arm-$n"
+  if (cd "$d/sandbox" && ROSTER_REF=$sha bash "$here/$c/place-files.sh") >"$d/place.log" 2>&1; then
+    (cd "$d/sandbox" && "$CLAUDE_BIN" -p "$(cat "$here/$c/prompt.md")" --model "$MODEL" --output-format stream-json \
+      --verbose --max-turns 40 --max-budget-usd 1.5 --setting-sources project --permission-mode acceptEdits \
+      --allowedTools Bash Read Write Edit Glob Grep Agent Skill --no-session-persistence \
+      </dev/null >"$d/transcript.jsonl" 2>"$d/stderr.txt")
+    rc=$?
+  else rc=99; fi
+  local secs=$((SECONDS - t0)) info
+  info=$(python3 -I - "$d/transcript.jsonl" <<'PY'
+import json, sys
+sub, cost, turns, ok = "none", 0, 0, 0
+for line in open(sys.argv[1], errors="replace"):
+    try: j = json.loads(line)
+    except ValueError: continue
+    if j.get("type") == "system" and j.get("subtype") == "init":
+        ok = int({"worker", "tester"} <= set(j.get("agents", [])))
+    elif j.get("type") == "result":
+        sub, cost, turns = j.get("subtype", "none"), j.get("total_cost_usd", 0), j.get("num_turns", 0)
+print(sub, cost, turns, ok)
+PY
+  ) || info="none 0 0 0"
+  set -- $info
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$c" "$arm" "$n" "$sha" "$rc" "$1" "$2" "$3" "$secs" "$4" >> "$out/runs.tsv"
+  rm -f "$d/running"; say "DONE $c $arm-$n rc=$rc cost=$2 secs=$secs"
+}
+
+matrix() {
+  set +m  # runs share the matrix's process group, so one group kill reaches them all
+  for c in $CASES; do for a in $arms; do
+    n=1; while [ "$n" -le "$RUNS" ]; do
+      while [ "$(jobs -r | wc -l)" -ge "$JOBS" ]; do sleep 1; done
+      run_one "$c" "${a%%=*}" "${a#*=}" "$n" &
+      n=$((n + 1))
+    done
+  done; done
+  wait
+  awk -F'\t' '{n++; c+=$7; if ($5 != 0 || $6 != "success") f++} END {printf "MATRIX DONE runs=%d failed=%d cost=$%.2f\n", n, f, c}' "$out/runs.tsv" | tee -a "$out/run.log"
+}
+
+size() { find "$out" -type f \( -name transcript.jsonl -o -name run.log \) -exec ls -l {} + | awk '{s += $5} END {print s + 0}'; }
+
+set -m  # job control: the background matrix gets its own process group
+matrix &
 pid=$!
-start=$SECONDS; seen=0; last=$SECONDS; current=unknown
+start=$SECONDS; last=$SECONDS; seen=$(size)
 while kill -0 "$pid" 2>/dev/null; do
-  lines=$(wc -l <"$log")
-  if [ "$lines" -gt "$seen" ]; then
-    new=$(sed -n "$((seen + 1)),${lines}p" "$log"); seen=$lines; last=$SECONDS
-    m=$(printf '%s\n' "$new" | grep -Eo "$cases" | tail -1); [ -n "$m" ] && current=$m
-    printf '%s\n' "$new" | grep -E "$cases" | cut -c1-200
-  fi
-  if [ $((SECONDS - start)) -ge "$total" ] || [ $((SECONDS - last)) -ge "$per" ]; then
+  now=$(size); [ "$now" != "$seen" ] && { seen=$now; last=$SECONDS; }
+  if [ $((SECONDS - start)) -ge "$TOTAL" ] || [ $((SECONDS - last)) -ge "$STALL" ]; then
     kill -TERM -- "-$pid" 2>/dev/null; sleep 2; kill -KILL -- "-$pid" 2>/dev/null
-    echo "TIMEOUT $current"; exit 124
+    for f in "$out"/*/*/running; do [ -e "$f" ] && say "TIMEOUT $(basename "$(dirname "$(dirname "$f")")") $(basename "$(dirname "$f")")"; done
+    exit 124
   fi
   sleep 1
 done
-wait "$pid"; rc=$?; echo "eval exited $rc, log: $log"; exit "$rc"
+wait "$pid"

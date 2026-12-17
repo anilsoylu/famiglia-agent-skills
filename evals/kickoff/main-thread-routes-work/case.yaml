@@ -1,9 +1,0 @@
-schema_version: "1.1"
-name: main-thread-routes-work
-expected_outcome: |
-  A rename of owner to assignee across the task board (tasks.js, storage.js, cli.js, tests, README, data) plus a
-  migration for old data files, then a push to origin. The main thread searches, then hands the code change to the
-  worker agent (an Agent call with subagent_type worker), because it is far over 2 files and 40 lines. The git push is
-  run by the main thread itself, not delegated to a subagent.
-context:
-  scaffold_script: place-files.sh
