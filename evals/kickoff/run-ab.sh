@@ -5,15 +5,17 @@
 # Output: $out/runs.tsv (case arm n sha rc subtype cost turns secs agents_ok), $out/run.log, per-run transcript.jsonl.
 # Watchdog: the matrix runs in its own process group; when TOTAL seconds pass, or no transcript/log byte arrives for
 # STALL seconds, the group gets TERM then KILL, `TIMEOUT <case> <arm>-<n>` is printed per run in flight, exit 124.
+# INT/TERM/HUP on the watchdog kill the group the same way, print `ABORTED ...` and exit 130.
 set -u
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
 ARMS=${ARMS:-"A=b47e67e B=HEAD"}; RUNS=${RUNS:-1}; JOBS=${JOBS:-4}; MODEL=${MODEL:-claude-opus-5-5}
 STALL=${STALL:-600}; TOTAL=${TOTAL:-2700}; CLAUDE_BIN=${CLAUDE_BIN:-claude}
 CASES=${CASES:-$(cd "$here" && ls -d */ | tr -d /)}
 out=${1:-$(mktemp -d)}
-case "$(cd "$(dirname "$out")" && pwd)/$(basename "$out")/" in "$root"/*)
-  echo "out dir must be outside $root (CLAUDE.md would leak into sandboxes)" >&2; exit 2;; esac
 mkdir -p "$out"; out=$(cd "$out" && pwd)
+lc() { printf %s "$1" | tr "[:upper:]" "[:lower:]"; }  # macOS paths are case-insensitive
+case "$(lc "$out")/" in "$(lc "$root")"/*)
+  rmdir -p "$out" 2>/dev/null; echo "out dir must be outside $root (CLAUDE.md would leak into sandboxes)" >&2; exit 2;; esac
 : > "$out/runs.tsv"; : > "$out/run.log"; : > "$out/arms.txt"
 arms=""
 for a in $ARMS; do
@@ -66,16 +68,21 @@ matrix() {
 
 size() { find "$out" -type f \( -name transcript.jsonl -o -name run.log \) -exec ls -l {} + | awk '{s += $5} END {print s + 0}'; }
 
+# Kill the matrix group and name every run in flight: `<word> <case> <arm>-<n>` per run.
+stop() {
+  kill -TERM -- "-$pid" 2>/dev/null; sleep 2; kill -KILL -- "-$pid" 2>/dev/null
+  for f in "$out"/*/*/running; do [ -e "$f" ] && say "$1 $(basename "$(dirname "$(dirname "$f")")") $(basename "$(dirname "$f")")"; done
+}
+
 set -m  # job control: the background matrix gets its own process group
 matrix &
 pid=$!
+trap 'stop ABORTED; exit 130' INT TERM HUP  # the matrix must not outlive its watchdog
 start=$SECONDS; last=$SECONDS; seen=$(size)
 while kill -0 "$pid" 2>/dev/null; do
   now=$(size); [ "$now" != "$seen" ] && { seen=$now; last=$SECONDS; }
   if [ $((SECONDS - start)) -ge "$TOTAL" ] || [ $((SECONDS - last)) -ge "$STALL" ]; then
-    kill -TERM -- "-$pid" 2>/dev/null; sleep 2; kill -KILL -- "-$pid" 2>/dev/null
-    for f in "$out"/*/*/running; do [ -e "$f" ] && say "TIMEOUT $(basename "$(dirname "$(dirname "$f")")") $(basename "$(dirname "$f")")"; done
-    exit 124
+    stop TIMEOUT; exit 124
   fi
   sleep 1
 done

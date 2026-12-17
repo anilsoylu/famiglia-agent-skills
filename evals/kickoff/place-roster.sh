@@ -2,7 +2,7 @@
 # Shared scaffold step for the kickoff cases. Run from a case's place-files.sh, with the sandbox as cwd and the case's
 # own files already copied in. Installs the agent roster and rules as committed at git ref ROSTER_REF (default HEAD) of
 # the repo this script lives in, so an arm is a commit, not the working tree. Then commits the sandbox as a git repo.
-set -eu
+set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 ref="${ROSTER_REF:-HEAD}"
 adir=skills/kickoff/references/agents
