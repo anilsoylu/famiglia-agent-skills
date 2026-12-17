@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.8 — 2026-12-17
+- kickoff agents: every agent opens its report with the goal in its own words, labels each claim measured, inferred or
+  guessed, and puts problems already on the base branch under `Pre-existing`. worker treats the brief's bar as the whole
+  bar, proves work on the real artifact, reproduces bugs first and fixes the cause, and stops to test the premise after
+  two failed attempts. tester also requires tests to survive a same-behaviour refactor. explorer, researcher and writer
+  get evidence and format rules. Every report gets an `Out of brief` section and a status instead of silence past ~10
+  minutes. worker touches comments only when the change makes them wrong, never spreads a workaround over several files,
+  saves `fix-<N>.patch` files for sequential fixes, and shares one byte-identical verification loop with tester.
+- kickoff rules: shorter (7,534 → 6,936 bytes); text that restated hooks, the installer and `/dev-flow` is gone; briefs
+  open with the goal, name only the code change and its acceptance criteria, and retries go to a fresh subagent carrying
+  the earlier brief and report.
+- `check-refs.py` lints the agent roster (frontmatter, read-only tools, the shared report contract, identical
+  worker/tester verification loops, byte caps) and caps the rules template's size. `skill-stats.py` counts subagent
+  spawns per agent.
+
 ## 1.1.7 — 2026-12-17
 - tester agent: each test pins one behaviour on outcomes with the smallest input, in-memory fixtures and nothing left
   running; tests that cannot fail are deleted or gated (benchmarks behind an opt-in env var); each new test is proven

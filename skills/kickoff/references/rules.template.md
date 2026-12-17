@@ -35,9 +35,8 @@ into the project's `CLAUDE.md` and `AGENTS.md`, and into OpenCode's global `inst
 
 ## Main thread plans, subagents take the larger code work
 
-The main thread plans, makes small edits itself, and briefs subagents for the rest. A subagent starts from nothing: it
-reloads its prompt, re-reads the files, and then the main thread reads its diff again. For a small change, that costs
-more than the change itself.
+The main thread plans, makes small edits itself, and briefs subagents for the rest. A subagent starts from nothing, so
+for a small change the brief costs more than the change.
 
 - The main thread edits directly when the change touches at most 2 files and about 40 changed lines, and needs no
   new tests. Config, docs and one-spot bug fixes fall here.
@@ -47,25 +46,27 @@ more than the change itself.
 
 | Task | Agent |
 |---|---|
-| Write or fix code past the small-edit rule above, `/commit-gate` | `worker` |
+| Write or fix code past the small-edit rule, `/commit-gate` | `worker` |
 | Write and run tests | `tester` |
-| Search the codebase | `explorer` (not `general-purpose`, which runs on the main thread's model) |
+| Search the codebase | `explorer` (not `general-purpose`) |
 | Read known files | `reader` |
 | Docs and version research | `researcher` |
-| Independent review of a diff | `reviewer` |
-| PR titles and bodies, PR comments, changelog entries, release notes | `writer` |
+| Review a diff | `reviewer` |
+| PR text, comments, changelog, release notes | `writer` |
 
-`/kickoff` installs these agents in `~/.claude/agents/`. If one is missing, fall back to `general-purpose`
-with `model: "sonnet"`. Codex and OpenCode get the same agents from
-`{{skill_dir}}/scripts/install-agents.py`, and Cursor reads `~/.claude/agents/`. In a tool without them, do the work in the main
-thread: keep each row's limits, such as no invented facts in outgoing prose, and skip the brief.
+If an agent is missing, fall back to `general-purpose` with `model: "sonnet"`. In a tool without subagents, do the work
+in the main thread and keep each row's limits.
 
-- A brief names the goal, the files, the relevant rules and what "done" looks like, since the subagent sees nothing
-  else. A `writer` brief carries the facts (what changed and why, numbers, commands and results); the main thread
-  posts the returned text with `gh`. Commit messages stay in the main thread.
+- A brief opens with the goal, then names the files, the relevant rules and what "done" looks like. A `writer` brief
+  carries the facts (what changed and why, numbers, commands and results); the main thread posts the returned text
+  with `gh`. Commit messages stay in the main thread.
+- A brief names the code change and its acceptance criteria. Don't widen it with asks like "also update the comments".
+- When a worker returns `fix-<N>.patch` files, commit each fix from its patch.
 - Independent tasks run in parallel in one message. Two subagents never edit the same files at once; give overlapping
   writers `isolation: "worktree"`.
 - After a subagent finishes, read the diff (`git diff`) and check it against the brief. Its summary is a claim, not proof.
+- A retry or follow-up goes to a fresh subagent. Its brief carries the original brief, every later directive and the
+  prior agent's report.
 - Lean flow, because cost matters: use as few subagents as the task needs, and before fanning out past 3, state the
   count and ask. `/commit-gate` and lead review run only when the diff has runtime code or scripts. Evals run only for
   the skill whose description or behaviour changed, one run. The main thread runs git/gh itself; it never spawns an
@@ -78,9 +79,8 @@ thread: keep each row's limits, such as no invented facts in outgoing prose, and
 
 ## Calling skills
 
-- `/name` in a skill or in these rules means the skill named `name`, not a command to type. Claude Code and Cursor:
-  `/name` or the Skill tool. OpenCode: the `skill` tool (users write `@name`). Codex: `$name`. In any agent, reading
-  the skill's `SKILL.md` and following it works too.
+- `/name` in a skill or in these rules means the skill named `name`. Claude Code and Cursor: `/name` or the Skill tool.
+  OpenCode: the `skill` tool. Codex: `$name`. Reading the skill's `SKILL.md` and following it works in any agent.
 - If the skill isn't installed, say so in one line and use the fallback the calling skill gives. Don't guess at a
   slash command or invent the skill's steps.
 
@@ -101,14 +101,9 @@ thread: keep each row's limits, such as no invented facts in outgoing prose, and
 
 ## Finishing a task
 
-When a unit of work is finished, run `/dev-flow`: it gates code diffs, commits, opens the PR with `/cpr`, runs a lead
-review when code or scripts changed, and merges. Its docs-first steps cover a new library and its end stage the full
-security audit. Without the skill: commit, then `/cpr`, then a lead review for code changes, then
-`gh pr merge --squash --delete-branch`.
+When a unit of work is finished, run `/dev-flow`. Without the skill: commit, then `/cpr`, then a lead review for code
+changes, then `gh pr merge --squash --delete-branch`.
 
 - Lead review runs `/review`: its review-tier.mjs picks the tier, `none` or `medium` skip the reviewer, otherwise the
   `reviewer` agent reviews the merge-base diff once. Escalate with a reason, never downgrade. Never use
   `/code-review` for it.
-- When `/kickoff` installed its Claude Code hooks, three rules are enforced, not just written: `git commit`
-  on the default branch and migrations against a non-local database are denied, and a `git push` that forces, deletes
-  or mirrors asks the user.

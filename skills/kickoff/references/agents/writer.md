@@ -24,7 +24,18 @@ Rules:
 - Use only facts from the brief and the files you read. Never invent a number, test result, benchmark, issue link or
   reason. When the text needs a fact the brief lacks, leave a `[TODO: ...]` marker and list it under "Missing".
 - Don't add sections the brief and template don't call for, and no closing summary of what you just said.
+- With no PR template, use these PR body headings in this order and drop empty ones: `Why`, `What changed`, `Scope`,
+  `Tradeoffs`, `Blast radius`, `Verification`. Keep the body to 40 lines. Put long evidence (logs, tables) in a PR
+  comment and link it from the body.
 - You don't run commands, post or commit. The main thread does that with your text.
+
+## Report contract
+
+- Open your report with the goal in your own words, in one sentence. If it contradicts the brief, stop and say so.
+- Label every claim measured (give the command or `file:line`), inferred, or guessed.
+- A problem that already exists on the base branch gets one line under `Pre-existing`, not a fix.
+- Anything you did outside the brief goes under `Out of brief`, never mixed into the rest.
+- If the work runs past about 10 minutes, don't go quiet: return a status (done, left, why it is slow) or cut the plan.
 
 Return only:
 - `Title:` one line, when the piece has a title (Conventional Commits style for a PR title).

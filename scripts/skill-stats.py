@@ -7,6 +7,11 @@ A call is `user` when the user typed /skill (a slash command followed by the ski
 that started the turn. It is `agent` when the model picked the skill through the Skill tool on its own; calls inside
 subagent transcripts are always `agent`. `tokens` is the growth in total input tokens (input + cache creation + cache
 read) from the assistant message before the skill loaded to the first one after it.
+
+Subagent spawns are counted too: each `Agent` (or legacy `Task`) tool call is one event with its `subagent_type`
+(`general-purpose` when missing). The report lists them after the skills and marks roster agents (the files in
+skills/kickoff/references/agents/ plus reviewer) with no spawns. In --json dumps a spawn event has `agent` and `id`
+instead of `skill`.
 """
 import argparse, hashlib, json, re, statistics, time
 from collections import Counter, defaultdict
@@ -40,7 +45,7 @@ def prompt_text(content) -> str | None:
 
 def scan(path: Path, project: str, since: str) -> list[dict]:
     """Return the skill-call events of one transcript file, streamed line by line."""
-    events, watching, watched, skill_calls = [], [], defaultdict(list), {}
+    events, spawns, watching, watched, skill_calls = [], [], [], defaultdict(list), {}
     last = (None, None)  # (message id, total input) of the latest assistant message
     prompt, command, subagent = "", None, path.parent.name == "subagents"
 
@@ -71,6 +76,10 @@ def scan(path: Path, project: str, since: str) -> list[dict]:
                         if ev["_trigger"] != last[0] and ev["_seen"] < ERROR_WINDOW:
                             ev["_seen"] += 1
                             watched[c.get("id")].append(ev)
+                    if c.get("name") in ("Agent", "Task") and d.get("timestamp", "") >= since:
+                        spawns.append({"session": d.get("sessionId"), "timestamp": d.get("timestamp"), "id": c.get("id"),
+                                       "agent": (c.get("input") or {}).get("subagent_type") or "general-purpose",
+                                       "project": project})
                     if c.get("name") == "Skill" and d.get("timestamp", "") >= since:
                         skill = short(str((c.get("input") or {}).get("skill", "")))
                         typed = not subagent and re.search(rf"(?<![\w/])/([\w-]+:)?{re.escape(skill)}(?![\w-])", prompt)
@@ -105,7 +114,7 @@ def scan(path: Path, project: str, since: str) -> list[dict]:
         if before is not None and after is not None:
             ev["tokens"] = after - before
         del ev["_trigger"], ev["_seen"]
-    return [ev for ev in events if not ev.pop("failed", False)]
+    return [ev for ev in events if not ev.pop("failed", False)] + spawns
 
 
 def read_transcripts(root: Path, since: str) -> list[dict]:
@@ -124,8 +133,19 @@ def median(values: list) -> str:
     return f"{statistics.median(values):,.0f}" if values else "-"
 
 
+def report_agents(spawns: list[dict]) -> None:
+    roster = {p.stem for p in (ROOT / "skills/kickoff/references/agents").glob("*.md")} | {"reviewer"}
+    counts = Counter(e["agent"] for e in spawns)
+    print("\n| agent | spawns | sessions | roster |\n|---|---:|---:|---|")
+    for agent in sorted(counts.keys() | roster, key=lambda a: (-counts[a], a)):
+        sessions = len({e["session"] for e in spawns if e["agent"] == agent})
+        print(f"| {agent} | {counts[agent]} | {sessions} | {'yes, unused' if agent in roster and not counts[agent] else 'yes' if agent in roster else '-'} |")
+
+
 def report(events: list[dict]) -> None:
     by_skill, session_skills = defaultdict(list), defaultdict(set)
+    spawns = [e for e in events if "agent" in e]
+    events = [e for e in events if "skill" in e]
     for ev in events:
         by_skill[ev["skill"]].append(ev)
         session_skills[ev["session"]].add(ev["skill"])
@@ -145,6 +165,7 @@ def report(events: list[dict]) -> None:
     ours = sorted(p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md"))
     never = [s for s in ours if s not in by_skill]
     print(f"\nNever triggered ({len(never)} of {len(ours)} skills in skills/): {', '.join(never) or 'none'}")
+    report_agents(spawns)
 
 
 def main() -> None:
@@ -162,12 +183,13 @@ def main() -> None:
     else:
         events = read_transcripts(args.root, since)
     # Resumed sessions and overlapping dumps repeat the same call; count it once.
-    events = list({(e["session"], e["timestamp"], e["skill"]): e for e in events}.values())
+    events = list({(e["session"], e["timestamp"], e.get("skill"), e.get("id")): e for e in events}.values())
     if args.json:
         print(json.dumps(events, indent=1))
         return
     report(events)
-    print(f"\n{len(events)} calls, {len({e['session'] for e in events})} sessions, "
+    print(f"\n{sum('skill' in e for e in events)} skill calls, {sum('agent' in e for e in events)} spawns, "
+          f"{len({e['session'] for e in events})} sessions, "
           f"window {args.days or 'all'} days, {time.monotonic() - start:.1f}s")
 
 
