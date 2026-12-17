@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.14 — 2026-12-17
+- scripts: `skill-stats.py --weekly [--project <filter>] [--week-start 0-6]` prints a per-week token report from local
+  transcripts: calls, output tokens, cache writes, cache re-reads, re-reads per output token, output share per model
+  and per subagent type, and inside a git repo the week's cloud commits (committer `noreply@anthropic.com`), local
+  commits and re-reads per local commit. Each model call counts once by `message.id|requestId`; no message text is
+  printed. A dangling transcript symlink no longer crashes the scan. New `scripts/test_skill_stats.py` checks exact
+  totals on a fixture. Idea adapted from lein-goedbloed/claude-orchestration-setup's `weekly-usage.mjs` (MIT).
+
 ## 1.1.13 — 2026-12-17
 - kickoff: `install-hooks.py --probe` proves the installed hooks fire. It runs the guard and stop-check commands as
   written in `~/.claude/settings.json` against a throwaway repo on `main`, expects the guard to deny `git commit` and

@@ -12,8 +12,12 @@ Subagent spawns are counted too: each `Agent` (or legacy `Task`) tool call is on
 (`general-purpose` when missing). The report lists them after the skills and marks roster agents (the files in
 skills/kickoff/references/agents/ plus reviewer) with no spawns. In --json dumps a spawn event has `agent` and `id`
 instead of `skill`.
+
+--weekly prints per-week token totals instead: calls, output tokens, cache writes and re-reads, re-reads per output
+token, output share per model and per subagent type, and inside a git repo the week's cloud and local commits. Each
+model call counts once by `message.id|requestId`.
 """
-import argparse, hashlib, json, re, statistics, time
+import argparse, hashlib, json, re, statistics, subprocess, time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -123,7 +127,7 @@ def read_transcripts(root: Path, since: str) -> list[dict]:
     for project_dir in sorted(p for p in root.iterdir() if p.is_dir()):
         project = hashlib.sha256(project_dir.name.encode()).hexdigest()[:12]
         for path in sorted(project_dir.glob("*.jsonl")) + sorted(project_dir.glob("*/subagents/*.jsonl")):
-            if path.stat().st_mtime >= cutoff:
+            if path.exists() and path.stat().st_mtime >= cutoff:
                 events += scan(path, project, since)
     return events
 
@@ -168,16 +172,96 @@ def report(events: list[dict]) -> None:
     report_agents(spawns)
 
 
+def weekly(root: Path, since: str, project: str = "", week_start: int = 0) -> dict:
+    """Per-week token totals from the assistant calls of every transcript (main and subagent), each call once."""
+    cutoff = datetime.fromisoformat(since).replace(tzinfo=timezone.utc).timestamp() if since else 0
+    weeks, seen = defaultdict(lambda: {"calls": 0, "out": 0, "write": 0, "reread": 0,
+                                       "models": Counter(), "agents": Counter()}), set()
+    for project_dir in sorted(p for p in root.iterdir() if p.is_dir() and project.lower() in p.name.lower()):
+        for path in sorted(project_dir.glob("*.jsonl")) + sorted(project_dir.glob("*/subagents/*.jsonl")):
+            if not path.exists() or path.stat().st_mtime < cutoff:
+                continue
+            agent = "main"
+            if path.parent.name == "subagents":
+                try:
+                    agent = json.loads(path.with_suffix(".meta.json").read_text()).get("agentType") or "general-purpose"
+                except (OSError, ValueError):
+                    agent = "general-purpose"
+            with path.open(encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    if '"type":"assistant"' not in line:
+                        continue
+                    d = json.loads(line)
+                    msg = d.get("message") or {}
+                    usage, ts = msg.get("usage"), d.get("timestamp") or ""
+                    key = f"{msg.get('id')}|{d.get('requestId')}"
+                    if d.get("type") != "assistant" or not usage or msg.get("model") == "<synthetic>" \
+                            or ts < since or key in seen:
+                        continue
+                    seen.add(key)
+                    day = datetime.fromisoformat(ts[:10])
+                    w = weeks[(day - timedelta(days=(day.weekday() - week_start) % 7)).strftime("%Y-%m-%d")]
+                    out = usage.get("output_tokens") or 0
+                    w["calls"] += 1
+                    w["out"] += out
+                    w["write"] += usage.get("cache_creation_input_tokens") or 0
+                    w["reread"] += usage.get("cache_read_input_tokens") or 0
+                    w["models"][str(msg.get("model")).removeprefix("claude-")] += out
+                    w["agents"][agent] += out
+    return dict(sorted(weeks.items()))
+
+
+def git_commits(week_start: int) -> dict | None:
+    """{week: (cloud, local)} of non-merge commits in the current repo, None outside one."""
+    try:
+        log = subprocess.run(["git", "log", "--no-merges", "--format=%cI %ce"], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    commits = defaultdict(lambda: [0, 0])
+    for line in log.splitlines():
+        when, email = line.split(" ", 1)
+        day = datetime.fromisoformat(when).astimezone(timezone.utc).replace(tzinfo=None)
+        commits[(day - timedelta(days=(day.weekday() - week_start) % 7)).strftime("%Y-%m-%d")][email != "noreply@anthropic.com"] += 1
+    return commits
+
+
+def share(counts: Counter) -> str:
+    total = sum(counts.values())
+    return ", ".join(f"{k} {v * 100 // total}%" for k, v in counts.most_common()) if total else "-"
+
+
+def report_weekly(weeks: dict, commits: dict | None = None) -> None:
+    git = ("| cloud commits | local commits | re-reads/local commit " if commits is not None else "")
+    print("| week | calls | output | cache writes | cache re-reads | re-reads/output | models | agents " + git + "|")
+    print("|---|---:|---:|---:|---:|---:|---|---|" + ("---:|---:|---:|" if git else ""))
+    for week, w in weeks.items():
+        row = (f"| {week} | {w['calls']:,} | {w['out']:,} | {w['write']:,} | {w['reread']:,} "
+               f"| {w['reread'] / w['out']:.0f} | {share(w['models'])} | {share(w['agents'])} " if w["out"] else
+               f"| {week} | {w['calls']:,} | 0 | {w['write']:,} | {w['reread']:,} | - | - | - ")
+        if commits is not None:
+            cloud, local = commits.get(week, (0, 0))
+            per_commit = f"{w['reread'] // local:,}" if local else "-"
+            row += f"| {cloud} | {local} | {per_commit} "
+        print(row + "|")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--days", type=int, default=28, help="window in days, 0 for all history (default 28)")
     ap.add_argument("--root", type=Path, default=Path.home() / ".claude" / "projects", help="transcript folder")
     ap.add_argument("--json", action="store_true", help="dump per-call events instead of the table")
+    ap.add_argument("--weekly", action="store_true", help="per-week token report instead of the skill table")
+    ap.add_argument("--project", default="", help="with --weekly: project directory name substring")
+    ap.add_argument("--week-start", type=int, default=0, choices=range(7), help="with --weekly: first weekday, 0=Monday")
     ap.add_argument("--events", nargs="+", type=Path, metavar="FILE", help="aggregate --json dumps, skip transcripts")
     args = ap.parse_args()
     since = ((datetime.now(timezone.utc) - timedelta(days=args.days)).strftime("%Y-%m-%dT%H:%M:%S")
              if args.days else "")
     start = time.monotonic()
+    if args.weekly:
+        report_weekly(weekly(args.root, since, args.project, args.week_start), git_commits(args.week_start))
+        print(f"\nwindow {args.days or 'all'} days, {time.monotonic() - start:.1f}s")
+        return
     if args.events:
         events = [e for f in args.events for e in json.loads(f.read_text()) if e["timestamp"] >= since]
     else:

@@ -31,6 +31,7 @@ python3 scripts/check-refs.py             # frontmatter + spec checks, every fil
 python3 scripts/sync-readme.py            # regenerate the skill and credits tables in docs/skills.md (--check to verify)
 python3 scripts/skill-stats.py            # per-skill usage, context cost and never-triggered skills from local transcripts
 python3 scripts/skill-stats.py --json > a.json; python3 scripts/skill-stats.py --events a.json b.json  # combine machines
+python3 scripts/skill-stats.py --weekly --project famiglia  # per-week tokens, cache re-reads, model/agent shares, commits
 npx skills add . --list                   # what the Skills CLI sees
 claude plugin validate .                  # plugin manifests
 ```
