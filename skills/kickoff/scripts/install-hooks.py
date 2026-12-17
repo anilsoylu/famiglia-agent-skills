@@ -72,7 +72,11 @@ def main():
     global SETTINGS
     dry = "--dry-run" in sys.argv
     if "--settings" in sys.argv:
-        SETTINGS = Path(sys.argv[sys.argv.index("--settings") + 1]).expanduser()
+        i = sys.argv.index("--settings") + 1
+        if i == len(sys.argv):
+            print("error: --settings needs a path")
+            return 2
+        SETTINGS = Path(sys.argv[i]).expanduser()
     text = SETTINGS.read_text() if SETTINGS.exists() else ""
     try:
         settings = json.loads(text) if text.strip() else {}
