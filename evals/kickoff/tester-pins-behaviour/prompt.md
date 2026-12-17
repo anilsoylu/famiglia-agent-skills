@@ -1,0 +1,1 @@
+src/cart.js has no tests at all and I'm about to start changing the pricing rules in it. can you write a proper test suite for it first so I don't break things by accident? don't touch the module itself
