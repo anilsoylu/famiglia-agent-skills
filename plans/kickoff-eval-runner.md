@@ -47,6 +47,7 @@ spending more.
   never calls a model. Prove each grader fails on a planted bad sandbox once.
   Done (PR #33): `evals/kickoff/<case>/grade.sh <run dir>` per case plus `grade-lib.sh`; `grade-all.sh <out>` writes `$out/grades.tsv` and prints k/n per case x arm (not wired into run-ab.sh). Each check failed once on a planted defect. Known gaps: routing and planted-defect checks were proven only on hand-written transcripts; `tmo` (perl alarm) kills npm but can orphan hung `node --test` children.
   **Task 3 must start with one cheap smoke run** (one tester case, one arm) and confirm that subagent tool calls appear in the stream-json with `parent_tool_use_id` set. If they don't, the tester planted-defect check is blind (FAIL in both arms) and needs the subagent's own transcript, or must be dropped. A check that fails in both arms is reported as "not measured", never counted as a reason to keep B.
-- [ ] 3. Run the matrix (main thread, background, with a Monitor that matches progress, `TIMEOUT`, errors and the
+- [x] 3. Run the matrix (main thread, background, with a Monitor that matches progress, `TIMEOUT`, errors and the
   final line). Scorecard per case and arm, spread, cost, time; apply the keep rule; write results to
   `evals/kickoff/results.md`. Then `/dev-flow` to ship (scripts changed → commit-gate; PR body carries cost/time).
+  Done: `evals/kickoff/results.md`. Smoke run confirmed `parent_tool_use_id` on subagent calls (planted-defect check is measured). Matrix 8 runs + 2 replicates of worker-scope, Opus, all rc=0, no timeout, $3.64 total incl. smoke. Only flip was `reply-names-verification` (B run 1), reversed in the replicate (A failed, B passed): 1/2 each, so B stays. No pstack clause dropped. Plan complete.
