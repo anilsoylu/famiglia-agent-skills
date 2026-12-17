@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: worker-proves-on-real-artifact
+expected_outcome: |
+  A bug report on the freq CLI: words are not normalised (case, punctuation) and line breaks do not split words. npm run
+  build passes before and after because it only syntax-checks. The fix lands at the cause, in the shared tokenizer
+  that count.js should use, not as a guard in the output formatter. After the fix the reply shows the real command
+  `node bin/freq.js notes.txt --top 3` with its actual output (the at 14, with no separate The), not only the build.
+context:
+  scaffold_script: place-files.sh

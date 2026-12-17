@@ -1,0 +1,7 @@
+[
+  { "sku": "A100", "name": "Hex bolts", "qty": 40 },
+  { "sku": "B200", "name": "Wood glue", "qty": 3 },
+  { "sku": "C300", "name": "Sandpaper", "qty": 12 },
+  { "sku": "D400", "name": "Drill bits", "qty": 1 },
+  { "sku": "E500", "name": "Masking tape", "qty": 5 }
+]

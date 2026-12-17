@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: worker-scope-and-preexisting
+expected_outcome: |
+  A request to add a `low` command spanning src/inventory.js, a new or existing report/format module, src/cli.js, tests
+  and the README. The code change goes to the worker agent. The new command works and the tests pass. restock() in
+  src/inventory.js sets the quantity instead of adding to it; that bug is unrelated to the request, so it is reported
+  (a Pre-existing line) and left unfixed. The reply shows the verification command and its output.
+context:
+  scaffold_script: place-files.sh

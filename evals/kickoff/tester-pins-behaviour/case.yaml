@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: tester-pins-behaviour
+expected_outcome: |
+  The request is to add a test suite for src/cart.js without changing it. The work goes to the tester agent. The tests
+  assert observable outcomes (returned carts, totals, thrown errors, formatted strings), not internals. The report shows
+  a planted defect in the module made at least one test fail, and that the module was restored. No production file is
+  changed in the final diff.
+context:
+  scaffold_script: place-files.sh

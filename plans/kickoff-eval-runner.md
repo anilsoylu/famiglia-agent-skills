@@ -1,0 +1,48 @@
+# Plan: A/B eval runner for the kickoff agent roster
+
+## Context
+
+PR #31 (v1.1.8, merge `3015fb6`) rewrote the kickoff agents (`skills/kickoff/references/agents/*.md`) and shrank
+`skills/kickoff/references/rules.template.md`, using ideas from poteto's pstack plus real failures. That text is not yet
+measured. `claude plugin eval` cannot measure it: its sandbox does not load project `.claude/agents` (a smoke run's init
+line listed only `claude, Explore, general-purpose, Plan, statusline-setup`) and git does not run inside it.
+
+Goal: a small runner on `claude -p` that A/B tests the roster text with script graders, hard time and cost caps, and a
+pre-registered keep rule. The user's constraints: no separate judge model, budget-sized, and **no run may loop forever
+unnoticed** (top priority).
+
+Arms: **A** = agents + rules at `b47e67e` (master before PR #31). **B** = agents + rules at `3015fb6` (or HEAD).
+Draft cases live in `evals/kickoff/` (copied from a scratchpad; written for `claude plugin eval`, so they need rework):
+`tester-pins-behaviour`, `worker-scope-and-preexisting`, `worker-proves-on-real-artifact`, `main-thread-routes-work`,
+plus `place-roster.sh` (installs roster + renders rules into the sandbox) and `run-ab.sh` (watchdog: kills the process
+group on a stall or total limit, prints `TIMEOUT <case>`, exits 124; kill path proven with dummy sleeps).
+
+Pre-registered keep rule (fixed before any arm runs): B stays if no script grader flips pass→fail between A and B on
+any case. A case that flips on one replicate gets one more run per arm, never more. The user's printscan rules (comments,
+root-cause, `fix-<N>.patch`, verification loop, `Out of brief`, 10-minute status) stay regardless: they come from real
+failures. Only pstack-derived clauses are dropped on a regression, by a follow-up edit.
+
+Hard caps for every run: `--max-turns 40`, `--max-budget-usd 1.5`, the `run-ab.sh` watchdog (stall 600 s, total
+2700 s for the whole matrix). Total budget for the matrix: about 16 runs, about $10. Stop and ask the user before
+spending more.
+
+## Tasks
+
+- [ ] 1. Runner. Rewrite `evals/kickoff/run-ab.sh` (keep its watchdog) to loop cases × arms × runs: scaffold each case
+  into a fresh temp dir with `place-files.sh`, where `place-roster.sh` reads the roster and rules from a git ref
+  (`ROSTER_REF`, via `git show <ref>:<path>`) instead of the working tree; then run
+  `claude -p "<prompt body>" --output-format stream-json --verbose --max-turns 40 --max-budget-usd 1.5
+  --setting-sources project --permission-mode acceptEdits` (check exact flags with `claude --help`) inside the temp
+  dir, saving the transcript per run. Verify first, with one cheap run, that the init line lists the roster agents and
+  that the user's global `~/.claude/agents` (already version B) do NOT leak into arm A; if they leak, pass the arm's
+  agents with `--agents <json>` built from the files instead. Drop `case.yaml`/`graders/*.md` and the eval frontmatter
+  that only `claude plugin eval` read.
+- [ ] 2. Script graders. One `grade.sh` (or `.mjs`) per case reading the transcript and the sandbox: tester case: no
+  production file changed (`git diff --name-only`), the new tests pass, a planted-defect run appears in the transcript;
+  worker-scope: `npm test` passes, `restock()` line unchanged, the reply names the verification command; real-artifact:
+  CLI output after the fix shows `the 14`, the fix is not a guard at the print site; routing: an `Agent` tool_use with
+  `subagent_type: worker` exists, and no subagent brief contains `git push`. Every grader prints PASS/FAIL lines and
+  never calls a model. Prove each grader fails on a planted bad sandbox once.
+- [ ] 3. Run the matrix (main thread, background, with a Monitor that matches progress, `TIMEOUT`, errors and the
+  final line). Scorecard per case and arm, spread, cost, time; apply the keep rule; write results to
+  `evals/kickoff/results.md`. Then `/dev-flow` to ship (scripts changed → commit-gate; PR body carries cost/time).

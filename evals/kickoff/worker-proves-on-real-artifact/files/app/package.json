@@ -1,0 +1,9 @@
+{
+  "name": "wordfreq",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "for f in bin/*.js src/*.js; do node --check $f || exit 1; done"
+  }
+}
