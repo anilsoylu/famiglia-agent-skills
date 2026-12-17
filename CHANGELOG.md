@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.15 — 2026-12-17
+- review: at the `xhigh` tier, step 3 spawns two fresh `reviewer`s in parallel with the same inputs and one lens each.
+  Lens A covers correctness, data integrity, security and cost at 100x load; lens B covers the requirement, the
+  critical path, tests that really assert and the project's rules files. Root merges them into one review (worse
+  verdict, duplicates dropped, `C1..`/`S1..` renumbered, caps applied), so `review-lint.mjs` runs unchanged. Other tiers
+  keep one reviewer. `reviewer.md` gains a `## Lens` section; copy it to `~/.claude/agents/reviewer.md` after updating.
+  Idea adapted from lein-goedbloed/claude-orchestration-setup (MIT).
+
 ## 1.1.14 — 2026-12-17
 - scripts: `skill-stats.py --weekly [--project <filter>] [--week-start 0-6]` prints a per-week token report from local
   transcripts: calls, output tokens, cache writes, cache re-reads, re-reads per output token, output share per model

@@ -1,13 +1,13 @@
 ---
 name: review
 description: >-
-  Review a finished diff: tier check, one reviewer, findings routed. For "review this", "review the branch", "review
+  Review a finished diff: tier check, one review pass, findings routed. For "review this", "review the branch", "review
   before the PR".
 ---
 
 # Review
 
-One pass. One reviewer. No step runs twice.
+One pass. One reviewer, two lenses at `xhigh`. No step runs twice.
 
 ## Steps
 
@@ -40,6 +40,16 @@ steps below paste the sha and use `Write`. **`<skill-dir>`** is the folder holdi
    `reviewer.md` fixes: `1. Correctness` (`C1, C2…`) and `2. Simplification & naming`
    (`S1, S2…`), each finding labelled `[ADOPT]` (blockers) or `[NOTE]`.
 
+   **At `xhigh`, two lenses.** Spawn two fresh `reviewer`s in parallel, in one message, with the same inputs. Add one
+   line to each prompt: `Lens A` to one, `Lens B` to the other. `reviewer.md` (`## Lens`) defines them: A is
+   correctness, data integrity, security and cost at 100x load; B is the requirement, the critical path, tests that
+   really assert and the project's rules files.
+
+   Root merges the two answers into one review: the verdict is the worse of the two (`RETHINK` > `FIX-FIRST` >
+   `SHIP`); a finding both raised on the same `file:line` for the same cause is kept once, at the higher severity;
+   then findings are renumbered `C1..` and `S1..` by severity, and the caps in `reviewer.md` are applied to the
+   merged list. Every other tier spawns one reviewer with no lens.
+
 4. **Lint the review.** `Write` the diff and the findings — `[{id, label, severity, file, line, text}]`,
    plus `cause: "file:line"` for a finding on unchanged code that the change breaks — to
    `/tmp/review/`, then:
@@ -68,6 +78,7 @@ unpinned count cannot tell you whether the diff moved or the judge did.
 |---|---|
 | `git merge-base` fails: no `origin/<default-branch>` | `git fetch origin`. With no remote, use the local default branch. |
 | `review-tier.mjs` can't run (no `node`) | Choose the tier by hand from the diff's size and touched paths, and say the script didn't run. |
+| One of the two `xhigh` reviewers fails or returns nothing | Use the other's review and write in the findings record that lens A or B is missing. Never respawn it. |
 | The diff is too large to paste into the prompt | Stop and ask the user to split the branch. Never hand the reviewer a summary instead of the diff. |
 | `review-lint.mjs` flags a path that is not in the diff | Drop or downgrade that finding yourself. It never goes back to the reviewer. |
 | The verifier is red after the fork's fix | Give the fork the failing output and have it fix that. Nothing re-reviews. |
@@ -78,3 +89,6 @@ unpinned count cannot tell you whether the diff moved or the judge did.
 A reviewer asked for findings returns findings, so a second review of the same tree produces
 a second set. What closes a review is the green verifier, not the reviewer running out of
 things to say.
+
+The two lenses at `xhigh` split one pass; they are not two passes. Each reviewer reads the diff once, the merge runs
+once, and neither sees the other's findings.
