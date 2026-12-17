@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.7 — 2026-12-17
+- tester agent: each test pins one behaviour on outcomes with the smallest input, in-memory fixtures and nothing left
+  running; tests that cannot fail are deleted or gated (benchmarks behind an opt-in env var); each new test is proven
+  red with one planted defect; runs build once and filter to touched tests, and tests over ~1 s (or ~3 s per class or
+  file) are reported. The report adds the plant used per test and the suite's test time.
+
 ## 1.1.6 — 2026-12-16
 - New `bold-store-screenshots`: designs and renders an original App Store screenshot set (1320x2868) and the wide
   header/search art from an app's raw captures. It picks a concept from the app's own world after looking at
