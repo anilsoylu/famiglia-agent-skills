@@ -26,11 +26,19 @@ project-wide sweep.
    faster run that changes the design, or a blank canvas, is not parity. The
    per-runtime details are in `field-notes.md` (Live Electron, Browser
    idle and retention, SSR responsive-image sections).
-2. Capture a baseline timing on a representative input.
+   An endpoint, handler or query routine has no pure return value either, so
+   parity there means: a SHA-256 of each response body for fixed requests, the
+   same status codes and errors, and the same query count. A change to JSON
+   keys, item count or order (pagination, dropped fields) is an API change:
+   stop and ask.
+2. Capture a baseline timing on a representative input with one measurement
+   script you run unchanged before and after, on the same machine and data.
+   Record the machine, tool versions and run count; report median and spread.
 3. Rewrite shorter and faster. The means are per stack: numpy/numba vectorize
    and JIT the hot loop; TS/JS improve the algorithm and cut allocations,
    measured only. Delete scaffolding the rewrite obsoletes.
 4. Re-run the harness (green) and the timing; report before/after numbers.
+   Write "not measured" with the reason for any number you could not take.
 5. Then review and pr-update; review tier at least high — this pass rewrites
    behavior-adjacent code. Invoked standalone, run clean first; in a handoff
    clean already ran.
@@ -44,6 +52,8 @@ project-wide sweep.
 | The timing is too noisy to show a difference | Run more repetitions and report the median and spread. If the gain stays inside the noise, report no measurable gain and revert. |
 | No representative input exists | Build one at the largest real size you can find (fixtures, logs, the user's data) and state its size next to the numbers. |
 | No named routine and no hot spot in the diff | Stop and hand off to `/perf`. |
+| A response hash differs after the rewrite | Find the cause. Revert, or report it as an API change and ask before keeping it. |
+| The fix needs an index, a cache, a queue or a region move | Write the index as a migration file for review, never run it on a shared database. Ask before adding infrastructure or a paid service. |
 
 ## Don't
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.10 — 2026-12-17
+- optimize: endpoint, handler and query routines get their own parity check (SHA-256 of each response body, status
+  codes, errors and query count; a change to JSON keys, item count or order is an API change that needs the user's
+  approval). The baseline comes from one measurement script run unchanged before and after, with machine, tool
+  versions, run count, median and spread; numbers it could not take are reported as "not measured". Two new failure
+  rows: a response hash that differs, and fixes that need an index or infrastructure.
+- `dev-flow/references/perf-checklist.md`: a "Usual big wins" list for web apps and APIs and a "Stop and ask" list for
+  infrastructure, region, migration and API-shape changes. Ideas adapted from sebbsssss/optimize-skill (MIT).
+
 ## 1.1.9 — 2026-12-17
 - `evals/kickoff/`: an A/B runner for the kickoff agent roster on `claude -p`. `run-ab.sh` runs cases × arms × runs,
   each in a fresh sandbox whose agents and rules come from the arm's git ref, with `--max-turns`, `--max-budget-usd` and

@@ -28,6 +28,25 @@ and fingerprint, and `next/image` already serves WebP/AVIF. The job is to confir
 on a second pipeline. A CSS bundle or an icon sprite only helps on HTTP/1.1 or with many tiny requests. On HTTP/2+,
 measure before you merge files. CDN config changes infrastructure, so ask before making it.
 
+## Usual big wins
+
+Check these first in a web app or API; each still needs a before and after number:
+
+- N+1 queries (a query inside a loop, ORM lazy loading): use joins, includes, `IN` batches or a DataLoader.
+- Missing indexes on `WHERE`, `ORDER BY`, `JOIN` and foreign-key columns; `SELECT *` on wide tables.
+- Unbounded list endpoints: a default page size and a hard maximum (an API change, so ask first).
+- Sequential awaits on independent requests: run them in parallel and remove fetch waterfalls.
+- No connection pooling on serverless; app region far from the database region.
+- External calls without a timeout; retry with backoff only idempotent calls.
+- AI responses awaited whole instead of streamed.
+- Heavy images, unsplit bundles, third-party scripts loaded before the page.
+
+## Stop and ask
+
+Recommend these, never apply them yourself: new infrastructure or paid services (Redis, queues, CDN, monitoring),
+moving regions, running a migration on a shared or production database, changing an API response other clients read,
+adding a major dependency, optimistic UI on payments or destructive actions.
+
 ## Concurrency hot loops
 
 Only for multithreaded native, JVM, Go or Rust code: false sharing. Per-thread counters or slots that sit on the same
