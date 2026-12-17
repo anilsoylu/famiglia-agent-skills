@@ -38,6 +38,7 @@ spending more.
   agents with `--agents <json>` built from the files instead. Drop `case.yaml`/`graders/*.md` and the eval frontmatter
   that only `claude plugin eval` read.
   Done: `ARMS="A=b47e67e B=HEAD" CASES=.. RUNS=1 JOBS=4 MODEL=claude-opus-5-5 bash evals/kickoff/run-ab.sh [out]` (out must be outside the repo; default mktemp). Per run: `$out/<case>/<arm>-<n>/{sandbox,transcript.jsonl,stderr.txt}`, one row in `$out/runs.tsv` (case arm n sha rc subtype cost turns secs agents_ok). `--setting-sources project` loads only the sandbox roster: no leak from `~/.claude`, no `--agents` needed. Haiku smoke on the tester case: rc=0, $0.015, 48 s, but Haiku did the work itself without calling `tester`.
+  Review fixes: INT/TERM/HUP on the runner kill the matrix group (`ABORTED`, exit 130); the out-dir check is case-insensitive (a mixed-case repo path slipped past it once and started a real in-repo matrix: about $2-3 spent, results discarded); place-roster uses pipefail.
 - [ ] 2. Script graders. One `grade.sh` (or `.mjs`) per case reading the transcript and the sandbox: tester case: no
   production file changed (`git diff --name-only`), the new tests pass, a planted-defect run appears in the transcript;
   worker-scope: `npm test` passes, `restock()` line unchanged, the reply names the verification command; real-artifact:
