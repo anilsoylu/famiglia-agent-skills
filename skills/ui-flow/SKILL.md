@@ -34,15 +34,16 @@ isn't there" and say so in the report.
 
 | The user wants | Flow |
 |---|---|
+| to know how good products solve it before designing ("how do the best apps do this?") | `/ui-research` first; then flow 1 only if the look is still open |
 | a new screen or component, and its look or feel isn't settled | 1. Build something new |
 | a new piece whose look is already decided ("a toast like Sonner's") | 1, starting at `/animate` |
-| the app works, but the motion feels off, too busy, or too static | 2. Fix an existing app |
+| the app works, but the motion feels off, too busy, or too static, or a motion check-up | 2. Fix an existing app |
 | something used on a phone: a drawer, sheet, swipe list, filters | 3. Build for mobile |
 | "polish the app", "make it better", a periodic quality pass | 4. Polish your product |
 
 - One narrow ask isn't a flow. Run only that skill and stop. Examples: "animate this", "it stutters", "try the worst
-  case", "which library?", "what's that called?". If the right skill isn't clear, use the "Common situations" table
-  in `../ask-emil/SKILL.md`.
+  case", "it jumps when I click quickly" (`/interrupt-ui`), "which library?", "what's that called?". If the right
+  skill isn't clear, use the "Common situations" table in `../ask-emil/SKILL.md`.
 - If two flows fit, pick the one closer to the user's words, and name the other one as a follow-up in the report.
   For flow 2, if it's unclear whether the motion is *bad*, *missing* or *too much*, ask that one question first.
 - In React Native or Expo, use `/animate-expo` wherever a flow says `/animate`, and skip `/mobile-native`, which only
@@ -92,7 +93,9 @@ isn't there" and say so in the report.
 
 ## Rules for every step
 
-- Browsers run headless. That covers `/fix-layout-shift`'s Playwright script and any screenshot or recording step.
+- Browsers run headless. That covers `/fix-layout-shift`'s Playwright harness, `/ui-research` and `/interrupt-ui`
+  browser work, and any screenshot or recording step. The one headed browser is `/fix-layout-shift`'s sign-in step:
+  the user runs it and signs in; never open it yourself.
   Anything that needs a real phone goes into the report as `needs device`, not as verified.
 - The fixes a flow makes stay inside the piece or the routes it is working on. A fix that needs a wider change is
   reported as a follow-up, not made.

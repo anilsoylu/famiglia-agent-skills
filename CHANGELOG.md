@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.11 — 2026-12-17
+- Emil Kowalski skills bumped `f2a50de` → `82d613b`: every skill's SKILL.md changed upstream, and two new skills are
+  bundled: `ui-research` (study how the best products solve a UI question before building, ending in one
+  recommendation) and `interrupt-ui` (interrupt each animation halfway and fix the ones that jump or restart).
+  `fix-layout-shift` now writes its own Playwright harness in the project instead of shipping `scripts/shifts.cjs`.
+- ui-flow: routes "how do the best apps do this?" to `/ui-research` before flow 1, and "it jumps when I click quickly"
+  to `/interrupt-ui`; flow 2 also covers a motion check-up when nothing feels wrong (as on aiforui.dev). The headless
+  rule names the new browser skills and the one headed step, `fix-layout-shift`'s sign-in, which the user runs.
+
 ## 1.1.10 — 2026-12-17
 - optimize: endpoint, handler and query routines get their own parity check (SHA-256 of each response body, status
   codes, errors and query count; a change to JSON keys, item count or order is an API change that needs the user's
