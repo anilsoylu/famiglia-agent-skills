@@ -49,7 +49,10 @@ session (the cmux + `/clear` plan flow covers it), the heavy-run memory queue, a
   - Tests next to `skills/kickoff/hooks/test_guard.py`: one passing case, one broken-path case seen failing once.
   - Verify: `--probe` prints `probe: ok` on this Mac; a settings copy with a wrong path prints the failure.
 
-- [ ] 3. `feat(scripts): weekly token report in skill-stats` (worker; main thread changes the setting)
+- [x] 3. `feat(scripts): weekly token report in skill-stats` (worker; main thread changes the setting)
+  - Done in 1.1.14 (PR #40; `cleanupPeriodDays` set to 90 by user choice, not 365). Pending after merge: release
+    v1.1.14. Open notes C1-C3 in PR #40 (squash merges hide cloud commits). Next: task 4 on a new branch; read
+    `skills/review/SKILL.md` step 3, `reviewer.md` and `review-lint.mjs` first.
   - `scripts/skill-stats.py --weekly [--project <filter>] [--week-start 0-6]`: per week, calls, output tokens, cache
     writes, cache re-reads, re-reads per output token, output share per model, output share per subagent type, and
     (inside a git repo) non-merge commits, cloud commits split by committer `noreply@anthropic.com`, and re-reads per
