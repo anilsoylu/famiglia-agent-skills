@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.13 — 2026-12-17
+- kickoff: `install-hooks.py --probe` proves the installed hooks fire. It runs the guard and stop-check commands as
+  written in `~/.claude/settings.json` against a throwaway repo on `main`, expects the guard to deny `git commit` and
+  stop-check to exit cleanly, and prints `probe: ok` or each failing handler with its stderr. A wrong path or
+  interpreter used to fail open without a word. `/kickoff` step 5 runs it after the install, and the report shows
+  `probe ok | probe failed`. New `hooks/test_install_hooks.py` covers a passing and a broken-path case.
+
 ## 1.1.12 — 2026-12-17
 - optimize: the loop starts from the floor, the best the routine could do from first principles, and makes it the
   target. Each idea is its own commit, kept only when its gain is larger than the measured spread (or the time is

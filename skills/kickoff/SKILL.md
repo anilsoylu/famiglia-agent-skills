@@ -133,11 +133,14 @@ Steps:
 
 1. Run `python3 <this skill's folder>/scripts/install-hooks.py --dry-run`. It prints what it would copy to
    `~/.claude/hooks/famiglia/` and the diff for `~/.claude/settings.json`. "Nothing to do" means they are already
-   installed; skip the rest of this step.
+   installed; skip steps 2 and 3.
 2. Show the user that plan and ask one question: install the hooks? (AskUserQuestion in Claude Code.)
 3. On yes, run it without `--dry-run`. It only adds handlers, never removes or reorders existing ones, and writes
    `settings.json.bak` first. On no, skip and note it.
-4. Tell the user how to move past observe mode: `python3 ~/.claude/hooks/famiglia/stop-check.py --report` shows how
+4. Run `python3 <this skill's folder>/scripts/install-hooks.py --probe`, also when step 1 said "Nothing to do". It runs
+   the installed handler commands against a throwaway repo and prints `probe: ok`, or `probe failed: <name>: <reason>`
+   for each hook that doesn't fire. Skip it when the user said no in step 3.
+5. Tell the user how to move past observe mode: `python3 ~/.claude/hooks/famiglia/stop-check.py --report` shows how
    often stops were flagged and why. Once the log looks right, add `--enforce` to the Stop hook's command in
    `~/.claude/settings.json`; it then blocks a flagged stop once and asks to run `/dev-flow` or say what remains.
 
@@ -174,7 +177,7 @@ Stack: <framework@version, ...>; services: <postgres:17, ...>
 CLAUDE.md: rules wired | already wired | updated (old start-anil-session block replaced)
 AGENTS.md: rules wired | already wired | updated (old start-anil-session block replaced)
 Agents (<tool>): installed <list> | present, untouched <list> | older version, replace? <list>
-Hooks: installed (observe mode) | already installed | skipped | Claude Code only
+Hooks: installed (observe mode) | already installed | skipped | Claude Code only; probe ok | probe failed
 
 Notes:
 - <default branch note, remote missing, non-local DB, tracked secrets, CLAUDE.md/AGENTS.md change goes into next commit>
@@ -192,6 +195,7 @@ What should we work on?
 | `git is not runnable here` | Report git as ✗, still wire `CLAUDE.md` and `AGENTS.md` and install the agents, and skip the git rows. |
 | `db:` shows a `REMOTE` host the tests use | Stop and ask before any test, migration or seed; offer to point it at the compose DB service. |
 | `scripts/install-hooks.py` says `~/.claude/settings.json` is not valid JSON | Stop the hook step and report the error; never overwrite the file. The user fixes it, then rerun. |
+| `--probe` prints `probe failed: <name>` | Report the hook as ✗ with the reason. Check that the command path in `~/.claude/settings.json` exists and `python3` resolves, rerun the installer, then `--probe` again. |
 | `python3` is missing | Skip the hooks and say so in the report; the rules still apply as written. |
 | `scripts/install-agents.py` exits 2 with `needs-models` | Ask the user for the three OpenCode tiers, then rerun with `--models`. |
 | `scripts/install-agents.py` prints `instructions  manual` | The OpenCode config has comments or trailing commas, so the script left it alone. Tell the user to add `"~/.config/kickoff/rules.md"` to its `instructions` array by hand. |

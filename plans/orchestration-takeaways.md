@@ -36,7 +36,9 @@ session (the cmux + `/clear` plan flow covers it), the heavy-run memory queue, a
   - `skills/perf` is vendored (`vendor.json`), so it stays untouched; the floor lives in `optimize` only.
   - Description unchanged, so the routing eval `evals/optimize/route-same-output-faster` is skipped (say so in the PR).
 
-- [ ] 2. `feat(kickoff): prove installed hooks fire` (worker)
+- [x] 2. `feat(kickoff): prove installed hooks fire` (worker)
+  - Done in 1.1.13 (PR #39; `--probe` + `--settings PATH`, `hooks/test_install_hooks.py`). Pending after merge: release
+    v1.1.13. Next: task 3 on a new branch; read `scripts/skill-stats.py` and one transcript's JSONL shape first.
   - `skills/kickoff/scripts/install-hooks.py --probe`: read the guard and stop-check commands as written in
     `~/.claude/settings.json`; in a throwaway git repo on `main`, feed the guard a PreToolUse JSON
     (`tool_name: Bash`, `command: git commit -m probe`, `cwd` = that repo) and expect `permissionDecision: deny`;

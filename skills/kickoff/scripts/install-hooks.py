@@ -7,9 +7,12 @@ whose command already runs that file (with any flags, such as --enforce) is left
 existing keys or hooks, and writes settings.json.bak before changing settings.json. Exits 1 without writing when
 settings.json is not valid JSON.
 
-Usage: python3 install-hooks.py [--dry-run]   # --dry-run prints the plan and the settings diff, writes nothing
+--probe runs each installed handler command from settings.json against a throwaway git repo and checks it fires
+(guard.py denies a commit on main, stop-check.py exits cleanly). Writes and copies nothing; exits 1 on a failure.
+
+Usage: python3 install-hooks.py [--dry-run | --probe] [--settings PATH]   # --dry-run prints the plan and diff
 """
-import difflib, json, shlex, shutil, sys
+import difflib, json, os, shlex, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "hooks"
@@ -19,8 +22,61 @@ SETTINGS = CLAUDE / "settings.json"
 HANDLERS = (("PreToolUse", "Bash", "guard.py"), ("Stop", None, "stop-check.py"))
 
 
+def find_command(settings, event, name):
+    for g in settings.get("hooks", {}).get(event, []):
+        for h in g.get("hooks", []):
+            if f"hooks/famiglia/{name}" in h.get("command", ""):
+                return h["command"]
+
+
+def probe(settings):
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
+           "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+    payloads = {
+        "guard.py": {"hook_event_name": "PreToolUse", "tool_name": "Bash",
+                     "tool_input": {"command": "git commit -m probe"}},
+        "stop-check.py": {"hook_event_name": "Stop", "stop_hook_active": False},
+    }
+    failures = []
+    with tempfile.TemporaryDirectory() as repo:
+        for args in (["init", "-q", "-b", "main"], ["commit", "-q", "--allow-empty", "-m", "init"]):
+            subprocess.run(["git", *args], cwd=repo, env=env, check=True, capture_output=True)
+        for event, _, name in HANDLERS:
+            cmd = find_command(settings, event, name)
+            if not cmd:
+                failures.append(f"{name}: handler missing from settings")
+                continue
+            try:
+                r = subprocess.run(cmd, shell=True, input=json.dumps({**payloads[name], "cwd": repo}),
+                                   capture_output=True, text=True, timeout=10, env=env)
+            except subprocess.TimeoutExpired:
+                failures.append(f"{name}: timed out after 10s")
+                continue
+            if r.returncode or r.stderr.strip():
+                failures.append(f"{name}: exit {r.returncode}, stderr: {r.stderr.strip()[:200]}")
+            elif name == "guard.py":
+                try:
+                    decision = json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"]
+                except (ValueError, KeyError, TypeError):
+                    decision = None
+                if decision != "deny":
+                    failures.append(f"{name}: expected a deny decision, got stdout: {r.stdout.strip()[:200]!r}")
+    for f in failures:
+        print(f"probe failed: {f}")
+    if not failures:
+        print("probe: ok")
+    return 1 if failures else 0
+
+
 def main():
+    global SETTINGS
     dry = "--dry-run" in sys.argv
+    if "--settings" in sys.argv:
+        i = sys.argv.index("--settings") + 1
+        if i == len(sys.argv):
+            print("error: --settings needs a path")
+            return 2
+        SETTINGS = Path(sys.argv[i]).expanduser()
     text = SETTINGS.read_text() if SETTINGS.exists() else ""
     try:
         settings = json.loads(text) if text.strip() else {}
@@ -29,6 +85,8 @@ def main():
     except ValueError as e:
         print(f"error: {SETTINGS} is not valid JSON ({e}); fix it by hand, nothing was written")
         return 1
+    if "--probe" in sys.argv:
+        return probe(settings)
 
     plan = []
     for name in ("guard.py", "stop-check.py"):
