@@ -125,7 +125,7 @@
     },
     {
       "repo": "https://github.com/emilkowalski/skills",
-      "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "ref": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "license": "MIT",
       "license_files": [
         "LICENSE"
@@ -145,12 +145,14 @@
         "fix-layout-shift": "skills/fix-layout-shift",
         "gestures": "skills/gestures",
         "improve-animations": "skills/improve-animations",
+        "interrupt-ui": "skills/interrupt-ui",
         "learn-taste": "skills/learn-taste",
         "mobile-native": "skills/mobile-native",
         "pick-ui-library": "skills/pick-ui-library",
         "prototype": "skills/prototype",
         "remove-animations": "skills/remove-animations",
         "review-animations": "skills/review-animations",
+        "ui-research": "skills/ui-research",
         "write-swift": "skills/write-swift"
       }
     }
