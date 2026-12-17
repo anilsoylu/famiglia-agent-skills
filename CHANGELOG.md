@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.9 — 2026-12-17
+- `evals/kickoff/`: an A/B runner for the kickoff agent roster on `claude -p`. `run-ab.sh` runs cases × arms × runs,
+  each in a fresh sandbox whose agents and rules come from the arm's git ref, with `--max-turns`, `--max-budget-usd` and
+  a watchdog that kills the run group on a stall or total time limit. Per-case `grade.sh` script graders and
+  `grade-all.sh` score each run without a judge model.
+- `evals/kickoff/results.md`: the roster from 1.1.8 against the one before it, on Opus, 11 runs, $3.64. No check flips
+  pass→fail, so the 1.1.8 roster stays.
+
 ## 1.1.8 — 2026-12-17
 - kickoff agents: every agent opens its report with the goal in its own words, labels each claim measured, inferred or
   guessed, and puts problems already on the base branch under `Pre-existing`. worker treats the brief's bar as the whole
