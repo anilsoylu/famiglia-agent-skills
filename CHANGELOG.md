@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.16 — 2026-12-19
+- kickoff: `rules.template.md` cut from 109 to 67 lines, following "Rethinking Claude Code best practices"
+  (claude.dev, 2026-12-16): keep only what a fresh session can't infer from the code. Dropped the generic KISS/DRY
+  and "Ambitious asks" guidance and the long finishing procedure (now one line plus a fallback); headless becomes one
+  line. The database rule now checks the host through `scripts/env-check.sh` instead of reading env files, so it
+  holds when `.env` reads are denied. `check-refs.py` lowers `RULES_MAX_BYTES` to match. Rerun `/kickoff` (or
+  `profile.py render`) to refresh `~/.config/kickoff/rules.md`.
+
 ## 1.1.15 — 2026-12-17
 - review: at the `xhigh` tier, step 3 spawns two fresh `reviewer`s in parallel with the same inputs and one lens each.
   Lens A covers correctness, data integrity, security and cost at 100x load; lens B covers the requirement, the
