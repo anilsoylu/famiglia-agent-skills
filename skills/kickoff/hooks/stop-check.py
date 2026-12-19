@@ -6,7 +6,8 @@ stop happen. With --enforce it blocks the stop once and asks to finish with /dev
 only, no network. Always exits 0, so a bug here never breaks the session.
 
 It also reads the session's context size from the transcript. Past CONTEXT_WARN tokens it shows the user one line,
-once per CONTEXT_STEP: /clear when the work is finished, /compact when it is not.
+once per CONTEXT_STEP: /clear when the work is finished, finish and commit first when it is not. It never
+suggests /compact: a summary loses context, while a commit and the plan note carry the work into a fresh session.
 
 Usage (from ~/.claude/settings.json): python3 ~/.claude/hooks/famiglia/stop-check.py [--enforce]
        python3 stop-check.py --report   # counts by reason from the observe log
@@ -81,7 +82,7 @@ def open_work(cwd):
 
 
 def context_hint(data, has_open_work):
-    """A one-line /clear or /compact suggestion the first time the context passes each step, else None."""
+    """A one-line /clear suggestion the first time the context passes each step, else None."""
     transcript, session = data.get("transcript_path"), data.get("session_id", "?")
     tokens = context_tokens(transcript) if transcript else 0
     step = tokens // CONTEXT_STEP if tokens >= CONTEXT_WARN else 0
@@ -94,7 +95,7 @@ def context_hint(data, has_open_work):
         warned[session] = last
         return None
     if step:
-        warned[session] = step  # below the threshold (after /compact) the entry stays dropped, so warnings restart
+        warned[session] = step  # below the threshold (after a compaction) the entry stays dropped, so warnings restart
     if step or last:
         CONTEXT_STATE.parent.mkdir(parents=True, exist_ok=True)
         tmp = CONTEXT_STATE.with_suffix(f".{os.getpid()}.tmp")
@@ -104,7 +105,7 @@ def context_hint(data, has_open_work):
         return None
     k = f"{tokens // 1000}k"
     if has_open_work():  # git status only runs when a hint will show
-        return f"Context is {k} tokens and work is unfinished: /compact keeps the thread and cuts every message's cost."
+        return f"Context is {k} tokens and work is unfinished: finish and commit it, then /clear and continue from the plan."
     return f"Context is {k} tokens: /clear before an unrelated task. Every message resends the whole context."
 
 

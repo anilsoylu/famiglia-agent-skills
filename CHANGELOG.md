@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.17 — 2026-12-19
+- kickoff: `stop-check.py` no longer suggests `/compact` past 150k tokens of context. With work still open it says to
+  finish and commit, then `/clear` and continue from the plan, because a summary loses context while a commit and the
+  plan note carry it into a fresh session. Rerun `/kickoff` (or copy the hook to `~/.claude/hooks/famiglia/`).
+
 ## 1.1.16 — 2026-12-19
 - kickoff: `rules.template.md` cut from 109 to 67 lines, following "Rethinking Claude Code best practices"
   (claude.dev, 2026-12-16): keep only what a fresh session can't infer from the code. Dropped the generic KISS/DRY

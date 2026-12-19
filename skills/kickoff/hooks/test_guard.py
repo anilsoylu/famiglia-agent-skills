@@ -155,6 +155,9 @@ def stop_cases(root):
         out = run("stop-check.py", json.dumps(payload), home)
         return json.loads(out).get("systemMessage", "") if out else ""
 
+    def unfinished_hint(msg):
+        return "commit" in msg and "/clear" in msg and "/compact" not in msg
+
     sh(work, "git", "checkout", "-q", "-b", "feat/open")
     sh(work, "git", "commit", "-q", "--allow-empty", "-m", "open")
     sh(work, "git", "push", "-q", "-u", "origin", "feat/open")
@@ -167,10 +170,10 @@ def stop_cases(root):
         ("small context stays quiet", hint(60_000, "s1", clean) == ""),
         ("large context, finished work suggests /clear", "/clear" in hint(180_000, "s1", clean)),
         ("same step warns once", hint(190_000, "s1", clean) == ""),
-        ("after /compact the warning restarts", hint(30_000, "s1", clean) == ""
+        ("after a compaction the warning restarts", hint(30_000, "s1", clean) == ""
          and "/clear" in hint(160_000, "s1", clean)),
-        ("unfinished work suggests /compact", "/compact" in hint(160_000, "s2", work)),
-        ("untracked work on the default branch suggests /compact", "/compact" in hint(160_000, "s3", dirty)),
+        ("unfinished work says commit, then /clear", unfinished_hint(hint(160_000, "s2", work))),
+        ("untracked work on the default branch says commit, then /clear", unfinished_hint(hint(160_000, "s3", dirty))),
         ("a synthetic last message is skipped", "/clear" in hint(170_000, "s4", clean, synthetic_last=True)),
     ]
 

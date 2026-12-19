@@ -48,8 +48,8 @@ backs up the file before writing:
   sandbox: the real protection is keeping production credentials off your machine.
 - `stop-check.py` (Stop) notices unfinished work on a feature branch. It starts in observe mode and only logs;
   `stop-check.py --report` summarizes the log, and adding `--enforce` to its handler makes it send the agent back once
-  with a pointer to `/dev-flow`. Past 150k tokens of context it also suggests `/clear` (work finished) or `/compact`
-  (work open) to the user, once per 50k step.
+  with a pointer to `/dev-flow`. Past 150k tokens of context it also suggests `/clear` to the user, once per 50k
+  step; with work still open it says to finish and commit first. It never suggests `/compact`.
 
 ```bash
 python3 skills/kickoff/scripts/install-hooks.py --dry-run   # see what it adds
