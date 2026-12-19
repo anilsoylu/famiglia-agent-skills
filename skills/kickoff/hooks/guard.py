@@ -19,10 +19,11 @@ removed. Each segment is judged by its command word only (after `KEY=val` prefix
 `timeout` or `dotenv`), so a grep pattern or a commit message that mentions a migration is not a migration. Tools run
 through a package manager (`yarn prisma ...`), `bash -c` and `eval` strings are judged the same way; a `$(...)` or
 backtick substitution that runs a migration asks the user. Best effort: a tripwire, not a sandbox.
-- A write to Claude Code hooks or settings (`.claude/hooks/**`, `.claude/settings.json`, `.claude/settings.local.json`,
-  in the project or in `~`) asks the user: a `>`/`>>` redirect, `tee`, `rm`, `mv`, `truncate`, `chmod`, `sed -i` or
-  `perl -i` on such a path, or `cp`, `install`, `ln` or `rsync` into one. Edit deny rules don't cover Bash, so the
-  hook covers it. A write from inside a script or interpreter is not caught.
+- A write to Claude Code hooks or settings (`.claude/hooks/**`, `.claude/settings.json`, `.claude/settings.local.json`
+  or the `.claude` folder itself, in the project or in `~`) asks the user: a `>`/`>>` redirect, `tee`, `rm`, `mv`,
+  `truncate`, `chmod`, `sed -i` or `perl -i` on such a path, or `cp`, `install`, `ln` or `rsync` into one. Edit deny
+  rules don't cover Bash, so the hook covers it. A write from inside a script or interpreter, and a `>|` or `>&`
+  redirect, are not caught.
 
 Reads the hook JSON on stdin. Prints a decision on stdout or nothing (no decision). Always exits 0, so a bug here
 never breaks the session; when unsure, it allows.
@@ -48,7 +49,7 @@ TOOLS = {
 SCRIPT_WORDS = ("migrat", "seed", "push", "reset", "drop", "flush")  # package.json script names that touch the DB
 
 # Fast path: most Bash calls match nothing, so exit before the heavier imports. Built from the matcher's own keywords.
-FAST = re.compile("|".join(map(re.escape, ("commit", "hooks", "settings", *TOOLS, *SCRIPT_WORDS))))
+FAST = re.compile("|".join(map(re.escape, ("commit", ".claude", "hooks", "settings", *TOOLS, *SCRIPT_WORDS))))
 RAW = sys.stdin.buffer.read().decode(errors="replace") if __name__ == "__main__" else ""
 if __name__ == "__main__" and not FAST.search(RAW):
     sys.exit(0)
@@ -81,7 +82,8 @@ PUSH_LONG = ("--force", "--force-with-lease", "--force-if-includes", "--delete",
 REASON_CONFIG = "This writes to Claude Code hooks or settings, which hold the guardrails; the user decides each change."
 WRITE_ANY = {"tee", "rm", "mv", "truncate", "chmod", "unlink"}  # any path argument is changed
 WRITE_LAST = {"cp", "install", "ln", "rsync"}  # only the destination, the last argument, is changed
-IN_PLACE = {"sed", "perl"}  # with -i
+IN_PLACE = {"sed", "perl"}  # with -i, also inside a cluster such as -Ei or -0pi, or --in-place
+IN_PLACE_FLAG = re.compile(r"^(-[A-Za-z0-9]*i|--in-place)")
 REDIRECT = re.compile(r"^\d*>>?\|?(.*)$")
 REASON_SUBST = f"A command substitution runs a migration; the guard can't tell where. {REASON_DB}"
 
@@ -368,20 +370,31 @@ def is_config(cwd, word):
     """Whether `word` names a Claude Code hook or settings file, relative to `cwd`."""
     if not word or word.startswith("-"):
         return False
-    path = resolve(cwd, word) if cwd else Path(os.path.expanduser(word))
-    parts = path.parts
-    return any(parts[i] == ".claude" and (parts[i + 1] == "hooks" or i + 2 == len(parts) and
-               parts[i + 1] in ("settings.json", "settings.local.json")) for i in range(len(parts) - 1))
+    raw = os.path.normpath(os.path.join(str(cwd or ""), os.path.expanduser(word)))  # a symlinked .claude keeps its name
+    for parts in {Path(raw).parts, (resolve(cwd, word) if cwd else Path(raw)).parts}:
+        if parts and parts[-1] == ".claude" or any(
+                parts[i] == ".claude" and (parts[i + 1] == "hooks" or i + 2 == len(parts) and
+                parts[i + 1] in ("settings.json", "settings.local.json")) for i in range(len(parts) - 1)):
+            return True
+    return False
 
 
 def writes_config(words, cwd):
     """True when a simple command writes to a Claude Code hook or settings file."""
+    args, skip = [], False
     for i, w in enumerate(words):
         m = REDIRECT.match(w)
-        if m and is_config(cwd, m.group(1) or (words[i + 1] if i + 1 < len(words) else "")):
-            return True
-    name, args = Path(words[0]).name, [w for w in words[1:] if not REDIRECT.match(w)]
-    if name in WRITE_ANY or name in IN_PLACE and any(a.startswith("-i") or a.startswith("-pi") for a in args):
+        if m:
+            target = m.group(1) or (words[i + 1] if i + 1 < len(words) else "")
+            if is_config(cwd, target):
+                return True
+            skip = not m.group(1)  # `> file`: the next word is the target, not an argument
+        elif skip:
+            skip = False
+        elif i:
+            args.append(w)
+    name = Path(words[0]).name
+    if name in WRITE_ANY or name in IN_PLACE and any(IN_PLACE_FLAG.match(a) for a in args):
         return any(is_config(cwd, a) for a in args)
     paths = [a for a in args if not a.startswith("-")]
     return name in WRITE_LAST and bool(paths) and is_config(cwd, paths[-1])

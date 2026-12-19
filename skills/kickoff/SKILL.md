@@ -157,7 +157,7 @@ Claude can't edit these files in this project, so the user edits them by hand.
 1. Run `python3 <this skill's folder>/scripts/project-guards.py --detect`. It prints folders that look like acceptance
    tests (named `acceptance*`, up to three levels deep), or nothing.
 2. Run the same script with `--dry-run`. "Nothing to do" means the base rules are in place; still ask about a
-   detected folder that has no rule yet, else skip to the report.
+   detected folder that has no rule yet, else skip steps 3 and 4.
 3. Show the user the planned rules and ask one question (AskUserQuestion in Claude Code): base rules only, base plus
    the detected acceptance folders (one option each when there are several), or no. The user may name another folder.
    Never guess one: tests the `tester` agent writes must stay editable.
