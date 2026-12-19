@@ -1,6 +1,6 @@
 ---
 name: kickoff
-description: Set up a project for agent work. Writes your profile's rules (chat language, repo language) into CLAUDE.md and AGENTS.md, installs a subagent roster for Claude Code, Codex and OpenCode and the safety hooks, and runs an environment check.
+description: Set up a project for agent work. Writes your profile's rules (chat language, repo language) into CLAUDE.md and AGENTS.md, installs a subagent roster for Claude Code, Codex and OpenCode, the safety hooks and project deny rules, and runs an environment check.
 disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/env-check.sh), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/profile.py *)
 metadata:
@@ -36,13 +36,13 @@ again), then `/kickoff` again.
 
 ## 2. Find the project
 
-`scripts/env-check.sh` runs the fixed checks of steps 2 and 6 and prints one `key: value` report. If an `ENV-CHECK`
+`scripts/env-check.sh` runs the fixed checks of steps 2 and 7 and prints one `key: value` report. If an `ENV-CHECK`
 block appears below, use it. Otherwise run `bash <this skill's folder>/scripts/env-check.sh` from the project
 directory and use its output.
 
 !`bash ${CLAUDE_SKILL_DIR}/scripts/env-check.sh || true`
 
-- Project root: the `repo:` line. `not a git repo`: use the current directory, still do steps 3 to 6, skip the git
+- Project root: the `repo:` line. `not a git repo`: use the current directory, still do steps 3 to 7, skip the git
   rows, and say in the report that commits and PRs need `git init` and a remote. `git is not runnable here`: report
   that as ✗ instead; it is not the same as a missing repo.
 - Default branch: `default-branch:` (gh first, then `origin/HEAD`, `init.defaultBranch`, else `main`).
@@ -122,6 +122,8 @@ get a hook that enforces them, because markdown alone doesn't guarantee them:
   commands whose database host isn't `localhost`, `127.0.0.1`, `::1` or a compose service, and asks the user when it
   can't resolve the host. It shows only the host. It asks the user before a `git push` that forces, deletes or
   mirrors, wherever the flag sits, because an allow rule such as `Bash(git push:*)` would pass it without a prompt.
+  It also asks before a Bash write (`>`, `tee`, `cp`, `mv`, `rm`, `sed -i` and the like) to `.claude/hooks/**` or
+  `.claude/settings*.json`, which the deny rules of step 6 don't cover.
 - `hooks/stop-check.py` (Stop) notices a feature branch left with uncommitted changes or unpushed commits. It starts in
   observe mode: it logs to `~/.claude/hooks/famiglia/stop-observe.jsonl` and never blocks. It also reads the
   session's context size and, past 150k tokens, shows the user one line per 50k step: `/clear` when the work is
@@ -145,7 +147,24 @@ Steps:
    often stops were flagged and why. Once the log looks right, add `--enforce` to the Stop hook's command in
    `~/.claude/settings.json`; it then blocks a flagged stop once and asks to run `/dev-flow` or say what remains.
 
-## 6. Check the environment
+## 6. Guard the project settings
+
+Claude Code only. Edit deny rules in the project's `.claude/settings.json` stop the model from changing its own hooks
+and settings, and, if the user wants, the acceptance tests that define "done". A deny holds in every permission mode;
+the built-in protection of `.claude` goes to the classifier in auto mode and is skipped in bypassPermissions. The cost:
+Claude can't edit these files in this project, so the user edits them by hand.
+
+1. Run `python3 <this skill's folder>/scripts/project-guards.py --detect`. It prints folders that look like acceptance
+   tests (named `acceptance*`, up to three levels deep), or nothing.
+2. Run the same script with `--dry-run`. "Nothing to do" means the base rules are in place; still ask about a
+   detected folder that has no rule yet, else skip to the report.
+3. Show the user the planned rules and ask one question (AskUserQuestion in Claude Code): base rules only, base plus
+   the detected acceptance folders (one option each when there are several), or no. The user may name another folder.
+   Never guess one: tests the `tester` agent writes must stay editable.
+4. On yes, run it without `--dry-run`, adding `--acceptance <path>` per chosen folder. The file goes into the next
+   commit, so the rules apply to everyone working in the repo. On no, skip and note it.
+
+## 7. Check the environment
 
 The `ENV-CHECK` block from step 2 holds the results. Fix only what the "If wrong" column says to fix; everything else
 is reported. A line the block lacks (the script failed, or it couldn't run) is checked by hand with the commands in
@@ -161,7 +180,7 @@ is reported. A line the block lacks (the script failed, or it couldn't run) is c
 | Tracked secrets | `tracked-env:`, `gitignore-env:` | Note it as a security risk; don't untrack or rewrite history without the user's yes |
 | Stack | `node:`, `python:`, `go:` (installed or lockfile versions, `(range)` when only the manifest has one), `compose-images:`, `stack-files:` | Report main frameworks and services with versions, used later for docs research. For an ecosystem the script only lists in `stack-files:`, read its lockfile |
 
-## 7. Report
+## 8. Report
 
 Write the report in the profile's `chat_language`: translate the labels below too. Use ✓ for OK, ✗ for missing or
 failed, ⚠ for works but risky. Then a notes list for anything that needs attention (only include notes that apply),
@@ -179,9 +198,12 @@ CLAUDE.md: rules wired | already wired | updated (old start-anil-session block r
 AGENTS.md: rules wired | already wired | updated (old start-anil-session block replaced)
 Agents (<tool>): installed <list> | present, untouched <list> | older version, replace? <list>
 Hooks: installed (observe mode) | already installed | skipped | Claude Code only; probe ok | probe failed
+Project guards: added (hooks, settings[, <acceptance path>]) | already in place | skipped | Claude Code only
 
 Notes:
-- <default branch note, remote missing, non-local DB, tracked secrets, CLAUDE.md/AGENTS.md change goes into next commit>
+- <default branch note, remote missing, non-local DB, tracked secrets, CLAUDE.md/AGENTS.md/.claude/settings.json
+  change goes into next commit>
+- Claude Code: `/doctor prompt-audit` audits the instructions this project loads (CLAUDE.md, AGENTS.md, their imports).
 
 What should we work on?
 ```
@@ -197,7 +219,9 @@ What should we work on?
 | `db:` shows a `REMOTE` host the tests use | Stop and ask before any test, migration or seed; offer to point it at the compose DB service. |
 | `scripts/install-hooks.py` says `~/.claude/settings.json` is not valid JSON | Stop the hook step and report the error; never overwrite the file. The user fixes it, then rerun. |
 | `--probe` prints `probe failed: <name>` | Report the hook as ✗ with the reason. Check that the command path in `~/.claude/settings.json` exists and `python3` resolves, rerun the installer, then `--probe` again. |
-| `python3` is missing | Skip the hooks and say so in the report; the rules still apply as written. |
+| `python3` is missing | Skip the hooks and project guards and say so in the report; the rules still apply as written. |
+| `scripts/project-guards.py` says `.claude/settings.json` is not valid settings JSON | Stop step 6 and report the error; never overwrite the file. The user fixes it, then rerun. |
+| `scripts/project-guards.py` exits 2: `<path> is not a folder inside <root>` | Ask the user for the folder again, as a path relative to the project root. |
 | `scripts/install-agents.py` exits 2 with `needs-models` | Ask the user for the three OpenCode tiers, then rerun with `--models`. |
 | `scripts/install-agents.py` prints `instructions  manual` | The OpenCode config has comments or trailing commas, so the script left it alone. Tell the user to add `"~/.config/kickoff/rules.md"` to its `instructions` array by hand. |
 | `opencode models` fails or lists nothing | Rerun with `--models small=inherit,medium=inherit,large=inherit` and note that every agent uses the session's model. |

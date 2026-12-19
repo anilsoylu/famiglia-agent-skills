@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.19 — 2026-12-19
+- kickoff: new step 6 adds Edit deny rules to the project's `.claude/settings.json` (`scripts/project-guards.py`):
+  `.claude/hooks/**`, `.claude/settings.json`, `.claude/settings.local.json`, and each acceptance-test folder the user
+  names (`--detect` lists `acceptance*` folders; kickoff never guesses one). A deny holds in every permission mode, while
+  the built-in protection of `.claude` goes to the classifier in auto mode. Environment check and report become steps 7
+  and 8. The report suggests `/doctor prompt-audit` to audit the instructions the project loads.
+- kickoff: `guard.py` asks before a Bash write (`>`, `tee`, `cp`/`mv`/`rm`, `sed -i` and the like) to Claude Code hooks
+  or settings, which Edit deny rules don't cover. Rerun `/kickoff` (or `install-hooks.py`) to update the hook.
+- `scripts/check.sh` runs every `skills/*/*/test_*.py`, so tests next to a skill's scripts run too.
+
 ## 1.1.18 — 2026-12-19
 - `scripts/check.sh` runs every pre-commit check (`sync-vendor.py --check`, `check-refs.py`, `sync-readme.py --check`)
   plus the Python tests (`scripts/test_*.py`, `skills/*/hooks/test_*.py`) and the Node tests (`*.test.cjs`,
