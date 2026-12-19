@@ -39,7 +39,9 @@ pass, fresh reviewer, the author never approves).
     `scripts/env-check.sh` and the guard hook; say why in one sentence.
   - Rerender with `profile.py render` and check `~/.config/kickoff/rules.md`.
 
-- [ ] 2. `fix(kickoff): stop-check never suggests /compact`
+- [x] 2. `fix(kickoff): stop-check never suggests /compact`
+  - Done in 1.1.17: open-work hint says finish, commit, then /clear; tests fail-first checked; hook copied, probe ok;
+    review tier `none`. v1.1.16 release created. Pending after merge: release v1.1.17. Next: task 3 on a new branch.
   - `skills/kickoff/hooks/stop-check.py` `context_hint`: with unfinished work it says to finish and commit, then
     `/clear`; it no longer recommends `/compact`, which loses context. Update the docstring and `kickoff` step 5.
   - Copy the hook to `~/.claude/hooks/famiglia/` and run `install-hooks.py --probe`.

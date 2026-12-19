@@ -125,7 +125,8 @@ get a hook that enforces them, because markdown alone doesn't guarantee them:
 - `hooks/stop-check.py` (Stop) notices a feature branch left with uncommitted changes or unpushed commits. It starts in
   observe mode: it logs to `~/.claude/hooks/famiglia/stop-observe.jsonl` and never blocks. It also reads the
   session's context size and, past 150k tokens, shows the user one line per 50k step: `/clear` when the work is
-  finished, `/compact` when it isn't.
+  finished, and finish and commit first, then `/clear`, when it isn't. It never suggests `/compact`, whose summary
+  loses context.
 - Both are best effort, a tripwire and not a sandbox; the real protection stays in the rules file and local-only
   database credentials.
 
