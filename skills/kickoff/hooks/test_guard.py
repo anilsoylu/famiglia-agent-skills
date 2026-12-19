@@ -37,6 +37,27 @@ GUARD_CASES = [  # (name, command, fixture dir, expected decision or None)
     ("bare -c mirror is true", "git -c remote.origin.mirror push origin", "feature", "ask"),
     ("numeric -c mirror is true", "git -c remote.origin.mirror=2 push origin", "feature", "ask"),
     ("-c mirror=false is a plain push", "git -c remote.origin.mirror=false push origin", "feature", None),
+    # Writes to Claude Code hooks and settings ask; reads don't.
+    ("redirect into settings", "echo '{}' > .claude/settings.json", "feature", "ask"),
+    ("append without a space", "echo x >>.claude/settings.local.json", "feature", "ask"),
+    ("cp into hooks", "cp /tmp/x.py .claude/hooks/x.py", "feature", "ask"),
+    ("sed -i on settings", "sed -i '' 's/a/b/' .claude/settings.json", "feature", "ask"),
+    ("rm a hook", "rm -f .claude/hooks/guard.py", "feature", "ask"),
+    ("tee into a home hook", "echo x | tee ~/.claude/hooks/famiglia/guard.py", "feature", "ask"),
+    ("cd then mv", "cd .claude && mv settings.json old.json", "feature", "ask"),
+    # Review findings on PR #45.
+    ("cp into the .claude folder", "cp backup/settings.json .claude/", "feature", "ask"),
+    ("rm the .claude folder", "rm -rf .claude", "feature", "ask"),
+    ("cp with a spaced redirect after", "cp /tmp/x.py .claude/hooks/x.py 2> /dev/null", "feature", "ask"),
+    ("symlinked .claude still matches", "echo '{}' > linked/.claude/settings.json", "feature", "ask"),
+    ("sed -Ei", "sed -Ei 's/a/b/' .claude/settings.json", "feature", "ask"),
+    ("sed --in-place", "sed --in-place 's/a/b/' .claude/settings.json", "feature", "ask"),
+    ("perl -0pi", "perl -0pi -e 's/a/b/' .claude/hooks/x.py", "feature", "ask"),
+    ("cp -r out of .claude is a read", "cp -r .claude /tmp/backup", "feature", None),
+    ("cat settings is a read","cat .claude/settings.json", "feature", None),
+    ("sed without -i is a read", "sed -n 1p .claude/settings.json", "feature", None),
+    ("cp out of hooks is a read", "cp .claude/hooks/guard.py /tmp/guard.py", "feature", None),
+    ("other .claude file", "echo x > .claude/agents/a.md", "feature", None),
     ("commit on master", "git commit -m x", "master", "deny"),
     ("commit on a feature branch", "git commit -m x", "feature", None),
     ("remote host", "npx prisma migrate deploy", REMOTE, "deny"),
@@ -103,6 +124,9 @@ def repo(path, branch=None):
 
 def fixtures(root):
     dirs = {"master": repo(root / "master"), "feature": repo(root / "feature", "feat/x")}
+    (root / "dotfiles").mkdir()
+    (root / "feature" / "linked").mkdir()
+    (root / "feature" / "linked" / ".claude").symlink_to(root / "dotfiles")  # a .claude kept in a dotfiles repo
     for name, env in ((REMOTE, "DATABASE_URL=postgres://u:p@db.example.com:5432/app"),
                       ("local", "DATABASE_URL=postgres://u:p@localhost:5432/app"),
                       ("compose", "DATABASE_URL=postgres://u:p@db:5432/app"), ("unresolved", None)):

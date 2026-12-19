@@ -21,7 +21,7 @@ run "vendored skills match upstream" python3 scripts/sync-vendor.py --check
 run "skill refs and spec" python3 scripts/check-refs.py
 run "docs/skills.md tables" python3 scripts/sync-readme.py --check
 
-for t in scripts/test_*.py skills/*/hooks/test_*.py; do
+for t in scripts/test_*.py skills/*/*/test_*.py; do
   run "$t" python3 "$t"
 done
 

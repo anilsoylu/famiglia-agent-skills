@@ -53,8 +53,13 @@ pass, fresh reviewer, the author never approves).
   - `scripts/check.sh` runs the three pre-commit checks plus the Python and Node tests, exits non-zero on any
     failure, and runs from a fresh clone in under two minutes. `AGENTS.md` "Before you commit" points to it.
 
+- [x] 4. `feat(kickoff): project deny rules for hooks, settings and acceptance tests`
+  - Done in 1.1.19: step 6 + `scripts/project-guards.py` (Edit deny, acceptance folder only when the user names one),
+    `guard.py` asks on Bash writes to hooks/settings, report points to `/doctor prompt-audit`. `/verify` left out: not
+    in Claude Code 2.1.353 here, though the docs list it; add once it ships. Reviewer SHIP, C1-C4 and C6 fixed with
+    tests; hook copied, probe ok. v1.1.18 release created. Pending after merge: release v1.1.19. Next: the sandbox
+    trial, which needs a decision first.
+
 ## Later (needs a decision first)
 
 - Sandbox trial in one project, to see what breaks before turning it on globally.
-- kickoff could offer the post's project-level pieces: Edit deny rules for `.claude/hooks/**`, settings and acceptance
-  tests, and a pointer to the built-in `/verify` and `/doctor prompt-audit`.

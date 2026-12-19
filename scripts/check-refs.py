@@ -29,7 +29,7 @@ FAILS = re.compile(r"^## If something fails\n(.*?)(?=^## |\Z)", re.M | re.S)
 IGNORE = {"AGENCY.md", "CLIENT.md", "HANDOFF.md", "LEDGER.md", "LINKS.md", "TECH.md", "REPORT.md", "STRATEGY.md",
           "SITE.md", "RULES.md", "CLAUDE.md", "geo.md", "keywords.md", "agency/", "docs/", "plans/", "briefs/", "pages/", "data/", "scratch/",
           "artifacts/", "README.md", "SKILL.md", "CONTRIBUTING.md", "AGENTS.md", "CODING_STANDARDS.md", "package.json", "app.json",
-          "tsconfig.json", "package-lock.json", ".oxfmtrc.json", "target/"}
+          "tsconfig.json", ".claude/settings.json", "package-lock.json", ".oxfmtrc.json", "target/"}
 AGENT_MAX_BYTES = 5500
 RULES_MAX_BYTES = 3735
 MODELS = {"haiku", "sonnet", "opus"}
