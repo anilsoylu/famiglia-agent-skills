@@ -57,9 +57,10 @@ pass, fresh reviewer, the author never approves).
   - Done in 1.1.19: step 6 + `scripts/project-guards.py` (Edit deny, acceptance folder only when the user names one),
     `guard.py` asks on Bash writes to hooks/settings, report points to `/doctor prompt-audit`. `/verify` left out: not
     in Claude Code 2.1.353 here, though the docs list it; add once it ships. Reviewer SHIP, C1-C4 and C6 fixed with
-    tests; hook copied, probe ok. v1.1.18 release created. Pending after merge: release v1.1.19. Next: the sandbox
-    trial, which needs a decision first.
+    tests; hook copied, probe ok. v1.1.18 release created. v1.1.19 release created. Plan closed: no tasks
+    left.
 
-## Later (needs a decision first)
+## Decided against
 
-- Sandbox trial in one project, to see what breaks before turning it on globally.
+- Sandbox (2026-12-19): the user doesn't want it, in one project or globally. ssh tunnels, remote `docker context`
+  and `simctl` would break. Don't propose it again unless the user brings it up.
