@@ -46,7 +46,10 @@ pass, fresh reviewer, the author never approves).
     `/clear`; it no longer recommends `/compact`, which loses context. Update the docstring and `kickoff` step 5.
   - Copy the hook to `~/.claude/hooks/famiglia/` and run `install-hooks.py --probe`.
 
-- [ ] 3. `chore(scripts): one check script`
+- [x] 3. `chore(scripts): one check script`
+  - Done in 1.1.18: runs all steps, lists failures, exit 1; ~20 s from a fresh clone, failure path checked on a broken
+    clone; review tier `none`. v1.1.17 release created. Pending after merge: release v1.1.18. All tasks done; next is
+    a "Later" item, which needs a decision first.
   - `scripts/check.sh` runs the three pre-commit checks plus the Python and Node tests, exits non-zero on any
     failure, and runs from a fresh clone in under two minutes. `AGENTS.md` "Before you commit" points to it.
 
