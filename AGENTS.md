@@ -24,6 +24,7 @@ Keep every skill portable. Write instructions any agent can follow. Name a tool 
 ## Commands
 
 ```bash
+scripts/check.sh                          # every pre-commit check and test; exit 1 if any failed
 python3 scripts/sync-vendor.py            # re-copy vendored skills at their pinned refs, refresh vendor.lock.json
 python3 scripts/sync-vendor.py --latest   # bump every ref to upstream HEAD, then sync
 python3 scripts/sync-vendor.py --check    # exit 1 if a vendored skill drifted from upstream
@@ -54,7 +55,8 @@ claude plugin eval . --model claude-opus-5-5 --scaffold --trust-plugin --allow-t
 
 ## Before you commit
 
-Run `sync-vendor.py --check`, `check-refs.py` and `sync-readme.py --check`. For our own skills, `check-refs.py` also
+Run `scripts/check.sh`. It runs `sync-vendor.py --check`, `check-refs.py`, `sync-readme.py --check` and the Python
+and Node tests, then exits 1 if any failed (about 20 seconds). For our own skills, `check-refs.py` also
 requires numbered steps, an `## If something fails` failure → fix table, a description of at most 60 words and a
 SKILL.md under 500 lines. Add a `CHANGELOG.md` line for any change in
 behavior. Keep the version the same in all four manifests.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.18 — 2026-12-19
+- `scripts/check.sh` runs every pre-commit check (`sync-vendor.py --check`, `check-refs.py`, `sync-readme.py --check`)
+  plus the Python tests (`scripts/test_*.py`, `skills/*/hooks/test_*.py`) and the Node tests (`*.test.cjs`,
+  `*.test.mjs`). It runs every step, lists the failed ones and exits 1 if any failed; about 20 seconds from a fresh
+  clone. `AGENTS.md` "Before you commit" points to it.
+
 ## 1.1.17 — 2026-12-19
 - kickoff: `stop-check.py` no longer suggests `/compact` past 150k tokens of context. With work still open it says to
   finish and commit, then `/clear` and continue from the plan, because a summary loses context while a commit and the
