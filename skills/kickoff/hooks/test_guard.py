@@ -190,6 +190,31 @@ def stop_cases(root):
     for d in (clean, dirty):
         sh(root, "git", "clone", "-q", str(bare), str(d))
     (dirty / "new-file.txt").write_text("draft")  # untracked work on the default branch
+
+    def stop(cwd, message, tasks=None, crons=None, enforce=True):
+        """(decision, logged reason) of one stop in `cwd` whose reply ends with `message`."""
+        log.write_text("")
+        payload = {"cwd": str(cwd), "session_id": "w", "last_assistant_message": message,
+                   "background_tasks": tasks or [], "session_crons": crons or []}
+        out = run("stop-check.py", json.dumps(payload), home, *(["--enforce"] if enforce else []))
+        rows = log.read_text().splitlines()
+        return json.loads(out).get("decision") if out else None, json.loads(rows[-1])["reason"] if rows else None
+
+    running = [{"id": "b1", "type": "shell", "status": "running", "command": "npm test"}]
+    waiting = "Testler hâlâ çalışıyor, bitince yazacağım."
+    results += [
+        ("open work is logged but never blocked", stop(work, "Diff hazır.") == (None, "unpushed")),
+        ("open work with a running background task is not flagged", stop(work, "Diff hazır.", running) == (None, None)),
+        ("open work with a pending wakeup is not flagged", stop(work, "Diff hazır.", crons=[{"id": "c"}]) == (None, None)),
+        ("open work that ends on a question is not flagged", stop(work, "Merge edeyim mi?") == (None, None)),
+        ("a wait with nothing running is blocked", stop(clean, waiting)[0] == "block"),
+        ("an English wait with nothing running is blocked",
+         stop(clean, "The review is still running; I'll merge after it.")[0] == "block"),
+        ("a real wait is not blocked", stop(clean, waiting, running) == (None, None)),
+        ("observe mode logs the empty wait without blocking",
+         stop(clean, waiting, enforce=False) == (None, "empty-wait")),
+        ("waiting for the user is not an empty wait", stop(clean, "Onayını bekliyorum.") == (None, None)),
+    ]
     return results + [
         ("small context stays quiet", hint(60_000, "s1", clean) == ""),
         ("large context, finished work suggests /clear", "/clear" in hint(180_000, "s1", clean)),

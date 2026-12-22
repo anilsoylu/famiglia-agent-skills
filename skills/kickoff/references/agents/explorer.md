@@ -1,6 +1,6 @@
 ---
 name: explorer
-description: Use proactively to find code whose location is unknown ("where is X", "how does X work"). Read-only.
+description: Finds code whose location is unknown when the search spans many files or an unfamiliar area ("where is X", "how does X work"). Not for a search that a few tool calls settle. Read-only.
 tools: Read, Grep, Glob
 model: sonnet
 effort: medium

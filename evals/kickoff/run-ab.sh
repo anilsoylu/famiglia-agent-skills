@@ -8,7 +8,7 @@
 # INT/TERM/HUP on the watchdog kill the group the same way, print `ABORTED ...` and exit 130.
 set -u
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
-ARMS=${ARMS:-"A=b47e67e B=HEAD"}; RUNS=${RUNS:-1}; JOBS=${JOBS:-4}; MODEL=${MODEL:-claude-opus-5-5}
+ARMS=${ARMS:-"A=b47e67e B=HEAD"}; RUNS=${RUNS:-1}; JOBS=${JOBS:-4}; MODEL=${MODEL:-claude-opus-5-6}
 STALL=${STALL:-600}; TOTAL=${TOTAL:-2700}; CLAUDE_BIN=${CLAUDE_BIN:-claude}
 CASES=${CASES:-$(cd "$here" && ls -d */ | tr -d /)}
 out=${1:-$(mktemp -d)}

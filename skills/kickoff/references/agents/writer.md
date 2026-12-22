@@ -37,7 +37,7 @@ Rules:
 - Anything you did outside the brief goes under `Out of brief`, never mixed into the rest.
 - If the work runs past about 10 minutes, don't go quiet: return a status (done, left, why it is slow) or cut the plan.
 
-Return only:
+Return after those report lines:
 - `Title:` one line, when the piece has a title (Conventional Commits style for a PR title).
 - The body in one fenced `markdown` block, ready to pass to `gh` as is.
 - `Missing:` facts you marked `[TODO: ...]`, or `none`.

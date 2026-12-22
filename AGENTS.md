@@ -42,10 +42,11 @@ A new skill goes into `GROUPS` in `scripts/sync-readme.py`, and its third-party 
 ## Evals
 
 Cases live in `evals/<skill>/<case>/`: real failures from past sessions plus routing checks between neighbouring skills.
-Run them before and after a change, and keep the change only if nothing drops:
+When a change alters a skill's description or behavior, run only that skill's cases, once before and once after, and
+keep the change only if nothing drops (without `--case` it runs everything, which is slow and costly):
 
 ```bash
-claude plugin eval . --model claude-opus-5-5 --scaffold --trust-plugin --allow-tools Bash Write Edit -j 4 --no-publish
+claude plugin eval . --case <case> --model claude-opus-5-6 --scaffold --trust-plugin --allow-tools Bash Write Edit -j 4 --no-publish
 ```
 
 - Keep a new case only if the baseline (no-plugin) arm fails the grader that targets the skill's behaviour and the
@@ -60,6 +61,12 @@ and Node tests, then exits 1 if any failed (about 20 seconds). For our own skill
 requires numbered steps, an `## If something fails` failure → fix table, a description of at most 60 words and a
 SKILL.md under 500 lines. Add a `CHANGELOG.md` line for any change in
 behavior. Keep the version the same in all four manifests.
+
+## Versions and releases
+
+- A version bump is always a patch bump (1.1.5 → 1.1.6), also for a new skill. A minor or major bump is the owner's call.
+- After a PR with a version bump merges, create the GitHub release: tag and title `vX.Y.Z`, on the full SHA of the
+  squash-merge commit (`gh release create --target`), with that version's `CHANGELOG.md` entry as notes.
 
 ## Writing style
 

@@ -82,7 +82,7 @@ When the user wants a finished unit shipped end to end, run these in order witho
 a blocker.
 
 1. **Gate**: `/commit-gate` (in a `worker` subagent when the project routes it there), only when the diff has runtime
-   code or scripts. A `BLOCKED` result is fixed before anything is committed.
+   code, scripts, or CI, env, lockfile or config files. A `BLOCKED` result is fixed before anything is committed.
 2. **Commit** with the project's git identity and an English Conventional Commit message.
 3. **PR**: brief the `writer` agent with the facts (what changed and why, measured numbers, test commands and
    results), then run `/cpr` (clean, then open or refresh the PR) with its title and body instead of drafting new
