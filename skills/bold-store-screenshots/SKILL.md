@@ -16,9 +16,9 @@ not done.
 
 - **Raw captures**: one PNG per scene per locale at the store size (1320x2868 for iPhone 6.9").
   Look for existing ones (`goldie/out/raw/<device>/<locale>/`, fastlane's screenshots folder, a
-  screenshots folder). If new ones are needed, they come from the app's own capture flow on ONE
+  screenshots folder). If new ones are needed, they come from the app's own capture flow on a
   headless simulator (`xcrun simctl boot`, then `xcrun simctl io <udid> screenshot`; slim it with
-  simslim first if it is installed); don't boot several.
+  simslim first if it is installed). For many locales, use at most two identical ones in parallel.
 - **Brand**: colour tokens, type, icon, mascot or character drawing code (search the repo for
   brand tokens, `Theme`, an icon generator, a mascot file).
 - **Copy**: the store listing per locale (`metadata/<locale>.md` or similar) so headlines echo the
@@ -94,9 +94,9 @@ and system Chrome (`chromium.launch({channel: 'chrome', headless: true})`). Bund
 - `scripts/finalize.py <out-dir>`: flattens to RGB (the store rejects alpha), checks every frame is
   exactly 1320x2868 (pass `--width/--height` for other sizes), writes `overview.png` (a scaled strip) and `thumbs.png` (frames at 200px).
 
-If your agent has subagents (a `worker` in Claude Code), delegate the HTML/CSS and generator code to one with a full brief (concept, per-frame
-ideas, inputs, paths, these rules); the main thread directs and critiques. Keep generators per-locale
-parameterized from the start.
+Building a whole set (all frames plus the generator) is a separable piece: if your agent has subagents (a `worker` in
+Claude Code), hand it to one with a full brief (concept, per-frame ideas, inputs, paths, these rules). Make smaller
+changes, such as fixes from the critique, yourself. Keep generators per-locale parameterized from the start.
 
 ### 5. Critique before anyone sees it
 
@@ -174,11 +174,3 @@ on Arabic. Then upload is the user's call.
 | WARNING broken images | A capture path in the page is wrong or relative to the wrong folder; fix it before critiquing |
 | No raw captures and no way to make them | Ask the user for captures at the store size; don't upscale smaller screenshots |
 | The user rejects the set as template-like | Go back to step 2 with new references and a different medium, not a recolour |
-
-## Why the rules above exist
-
-They come from a session where the first set was rejected as "no different from goldie". The
-second set, a print-shop panorama for a printer app, was the right kind of thing, but it had
-phones cut by frame edges, cut words, blurred headlines and the mascot in the same corner every
-time. That panorama suited that app. For the next app the right answer may look nothing like it.
-The user asked for a workflow that thinks fresh each time and decides with confidence.

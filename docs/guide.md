@@ -46,9 +46,9 @@ backs up the file before writing:
   commands whose database host is not local Docker. When it can't tell the host, it asks you. It also asks before a
   `git push` that forces, deletes or mirrors, wherever the flag sits. It is a tripwire, not a
   sandbox: the real protection is keeping production credentials off your machine.
-- `stop-check.py` (Stop) notices unfinished work on a feature branch. It starts in observe mode and only logs;
-  `stop-check.py --report` summarizes the log, and adding `--enforce` to its handler makes it send the agent back once
-  with a pointer to `/dev-flow`. Past 150k tokens of context it also suggests `/clear` to the user, once per 50k
+- `stop-check.py` (Stop) logs unfinished work on a feature branch, and replies that wait for something when nothing is
+  running. `stop-check.py --report` summarizes the log. Adding `--enforce` to its handler sends the agent back once for
+  such an empty wait; unfinished work is only logged. Past 150k tokens of context it also suggests `/clear` to the user, once per 50k
   step; with work still open it says to finish and commit first. It never suggests `/compact`.
 
 ```bash

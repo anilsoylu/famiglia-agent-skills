@@ -17,24 +17,33 @@
 
 - A regression or property test counts only after it failed once: revert the fix (or plant the defect) on a throwaway
   copy, see it fail, restore. A test that never failed proves nothing.
+- Otherwise run the tests for what you changed once, and the full suite once at the end. Don't benchmark, compare
+  old and new, or re-run passing tests unasked. A risky change (a migration, auth, a bug that is hard to reproduce)
+  gets as much checking as it needs.
+- Do what was asked. List other work you notice at the end and leave it alone.
 - Slowness is a bug: when a workflow drags, find the bottleneck and fix it before running it again.
 - Browser and simulator automation runs headless, so it works in cloud sessions and never takes over the user's screen.
 
 ## Subagents
 
-The main thread plans and makes small edits itself: at most 2 files and about 40 changed lines, with no new tests. A
-subagent starts from nothing, so for a smaller change the brief costs more than the change. Commands that reach
-outside the working tree (`git push`, `gh`, `ssh`, remote `docker`, deploys) stay in the main thread.
+The main thread plans, and does the work itself when a handful of tool calls is enough: reading a few files, a simple
+search, running tests, or an edit of at most 2 files and about 40 lines with no new tests. A subagent starts from
+nothing, so smaller work costs less than its brief. Commands that reach outside the working tree (`git push`, `gh`,
+`ssh`, remote `docker`, deploys) stay in the main thread. Past that size, this table picks the agent:
 
 | Task | Agent |
 |---|---|
-| Code past the small-edit rule, `/commit-gate` | `worker` |
-| Write and run tests | `tester` |
-| Search the codebase | `explorer` |
-| Read known files | `reader` |
+| Code past that edit size, `/commit-gate` | `worker` |
+| Write new tests and run them | `tester` |
+| Search many files or an unfamiliar area | `explorer` |
+| Pull facts from many or long files | `reader` |
 | Docs and version research | `researcher` |
 | Review a diff | `reviewer` |
 | PR text, comments, changelog, release notes | `writer` |
+
+`it` is on call: use it only when the user names it. Then give it the whole task, start no other agent for that task (no
+`reviewer`, `tester` or `writer` either), and read its diff yourself before you push. It runs at `high`; when the user
+names an effort ("use `it` at low"), pass that as the call's `effort`.
 
 If an agent is missing, use `general-purpose` with `model: "sonnet"`; in a tool without subagents, do the work in the
 main thread.

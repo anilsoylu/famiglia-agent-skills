@@ -1,6 +1,6 @@
 ---
 name: reader
-description: Use proactively to read files or paths named in the brief and extract specific facts from them. Read-only.
+description: Extracts specific facts from many or long files named in the brief. Not for a few files the main thread can read itself. Read-only.
 tools: Read, Grep, Glob
 model: haiku
 effort: low

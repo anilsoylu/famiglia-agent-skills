@@ -79,8 +79,9 @@ reference resolves only on machines with a kickoff profile and is ignored for ot
 
 ## 4. Install the agents
 
-The roster has seven agents. The `references/agents/` folder next to this
-skill holds six of them (`worker`, `tester`, `explorer`, `reader`, `researcher`, `writer`). The seventh, `reviewer`, comes from
+The roster has eight agents. The `references/agents/` folder next to this
+skill holds seven of them (`worker`, `tester`, `explorer`, `reader`, `researcher`, `writer`, and `it`, which does a
+whole task alone and only when the user names it). The eighth, `reviewer`, comes from
 the sibling `review` skill: `<skills-dir>/review/reviewer.md` (for a Claude Code user install,
 `~/.claude/skills/review/reviewer.md`). `/review` spawns an agent named `reviewer` with that contract, so the installed
 one must be the same file. `~/.config/kickoff/rules.md` routes work to them.
@@ -102,7 +103,7 @@ session's model. `worker` and `explorer` replace Codex's built-in agents of the 
 
 **OpenCode:** run `python3 <this skill's folder>/scripts/install-agents.py --target opencode`. On the first run it
 prints `needs-models` and exits 2. Then run `opencode models`, ask the user one question per tier with those models as
-the options plus "inherit" (small: `reader`, `writer`; medium: `worker`, `tester`, `explorer`, `researcher`; large:
+the options plus "inherit" (small: `reader`, `writer`; medium: `worker`, `tester`, `explorer`, `researcher`; large: `it`,
 `reviewer`), and rerun with `--models small=<id>,medium=<id>,large=<id>`. The choice is saved, so later runs don't
 ask. The same run adds the rules file to the `instructions` array in OpenCode's global config (opencode.json), because
 OpenCode doesn't read `@` imports. A status of `manual` means that file isn't plain JSON; tell the user the line to add.
@@ -124,8 +125,10 @@ get a hook that enforces them, because markdown alone doesn't guarantee them:
   mirrors, wherever the flag sits, because an allow rule such as `Bash(git push:*)` would pass it without a prompt.
   It also asks before a Bash write (`>`, `tee`, `cp`, `mv`, `rm`, `sed -i` and the like) to `.claude/hooks/**` or
   `.claude/settings*.json`, which the deny rules of step 6 don't cover.
-- `hooks/stop-check.py` (Stop) notices a feature branch left with uncommitted changes or unpushed commits. It starts in
-  observe mode: it logs to `~/.claude/hooks/famiglia/stop-observe.jsonl` and never blocks. It also reads the
+- `hooks/stop-check.py` (Stop) logs two kinds of early stop to `~/.claude/hooks/famiglia/stop-observe.jsonl`. An
+  `empty-wait` is a reply that says something is still running while the session has no background task or wakeup, so
+  nothing would resume it. Open work is a feature branch with uncommitted changes or unpushed commits; it isn't logged
+  while a background task runs or when the reply ends on a question. It starts in observe mode and never blocks. It also reads the
   session's context size and, past 150k tokens, shows the user one line per 50k step: `/clear` when the work is
   finished, and finish and commit first, then `/clear`, when it isn't. It never suggests `/compact`, whose summary
   loses context.
@@ -145,7 +148,7 @@ Steps:
    for each hook that doesn't fire. Skip it when the user said no in step 3.
 5. Tell the user how to move past observe mode: `python3 ~/.claude/hooks/famiglia/stop-check.py --report` shows how
    often stops were flagged and why. Once the log looks right, add `--enforce` to the Stop hook's command in
-   `~/.claude/settings.json`; it then blocks a flagged stop once and asks to run `/dev-flow` or say what remains.
+   `~/.claude/settings.json`; it then blocks an `empty-wait` once and tells the agent to check and go on. Open work is only ever logged.
 
 ## 6. Guard the project settings
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.20 — 2026-12-22
+- kickoff: `stop-check.py` tells correct stops from early ones. It reads the `background_tasks`, `session_crons` and
+  `last_assistant_message` that Claude Code sends, so a stop with work running in the background, or one that ends on a
+  question, is no longer logged as open work. A reply that says something is still running when nothing is gets logged as
+  `empty-wait`. `--enforce` now blocks only that case, once; open work is only logged. Rerun `/kickoff` (or
+  `install-hooks.py`) to update the hook.
+- kickoff: the rules template caps routine testing (changed tests once, full suite once at the end), asks for no
+  unrequested work, and keeps small reads and searches in the main thread. The `explorer` and `reader` descriptions say
+  the same, and `writer` no longer has two conflicting output rules. Rerun `/kickoff` to refresh them.
+- kickoff: new agent `it`. It does one whole task alone (reading, code, tests, its own diff check) and is used only when
+  the user names it, for example "use only `it` for this". It runs on Opus at high effort, or at the effort the user
+  names. No other agent runs for that task; the main thread still
+  pushes and opens the PR. Rerun `/kickoff` to install it.
+- dev-flow: `/commit-gate` also runs on diffs with only CI, env, lockfile or config files, as `commit-gate` expects.
+- bold-store-screenshots: small fixes stay in the main thread, up to two simulators for many locales, and the section on
+  why the rules exist is gone.
+- Evals default to Claude Opus 5.6. `CLAUDE.md` imports `AGENTS.md`, so Claude Code loads the repo's own rules.
+
 ## 1.1.19 — 2026-12-19
 - kickoff: new step 6 adds Edit deny rules to the project's `.claude/settings.json` (`scripts/project-guards.py`):
   `.claude/hooks/**`, `.claude/settings.json`, `.claude/settings.local.json`, and each acceptance-test folder the user
