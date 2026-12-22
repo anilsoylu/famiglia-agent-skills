@@ -13,8 +13,8 @@ Keep every skill portable. Write instructions any agent can follow. Name a tool 
 
 ## Two kinds of skill
 
-- **Ours**: `bold-store-screenshots`, `ci-speed`, `commit-gate`, `dev-flow`, `find-state-machines`, `optimize`,
-  `papercut`, `product-growth-audit`, `review`, `seo-agency`, `kickoff`, `suck-codebase`, `ui-flow`. Edit them
+- **Ours**: `app-idea-test`, `bold-store-screenshots`, `ci-speed`, `commit-gate`, `dev-flow`, `find-state-machines`,
+  `optimize`, `papercut`, `product-growth-audit`, `review`, `seo-agency`, `kickoff`, `suck-codebase`, `ui-flow`. Edit them
   directly. Keep their descriptions short, because every description is read in every session (`python3 scripts/skill-size.py` shows
   the sizes).
 - **Vendored**: everything listed in `vendor.json`. These are byte-for-byte copies of upstream, so `npx skills update`

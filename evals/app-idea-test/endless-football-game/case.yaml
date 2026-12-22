@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: endless-football-game
+expected_outcome: |
+  idea-report.md opens with a clear verdict (build, change or don't build). It judges the idea as a game, sees that an
+  endless mode has no ending and so no result to share, and proposes a version with an ending. It designs a share moment
+  without coins, down to what is on the card and what a friend sees after the tap. It gives no download or revenue
+  forecast, only what would have to be measured. It names a cheap test with go and stop results set in advance.

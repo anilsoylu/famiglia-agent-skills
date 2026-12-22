@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.22 — 2026-12-23
+- New skill `app-idea-test`: tests a mobile app or game idea before any code (apps on a recurring problem, games on a
+  round worth telling someone about), gives a build / change / don't build verdict, and designs one share moment without
+  a reward, with the events to track. Also works on an existing app. It never forecasts downloads or revenue.
+
 ## 1.1.21 — 2026-12-22
 - kickoff: new hook `secret-guard.py` (UserPromptSubmit) stops a message that holds a live-looking credential (Sentry,
   GitHub, Anthropic, OpenAI, AWS, Stripe, npm, Slack, Google, Supabase, PostHog personal keys, private keys, remote
