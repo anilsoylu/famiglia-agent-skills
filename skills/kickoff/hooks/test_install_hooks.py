@@ -14,12 +14,13 @@ def run_probe(guard_name_dir, tmp):
     """Write a settings.json whose guard command runs from guard_name_dir, and run --probe on it."""
     good = tmp / ".claude" / "hooks" / "famiglia"
     good.mkdir(parents=True)
-    for name in ("guard.py", "stop-check.py"):
+    for name in ("guard.py", "stop-check.py", "secret-guard.py"):
         shutil.copyfile(HOOKS / name, good / name)
     guard_dir = good if guard_name_dir is None else guard_name_dir
     settings = {"hooks": {
         "PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": f"python3 {guard_dir}/guard.py"}]}],
         "Stop": [{"hooks": [{"type": "command", "command": f"python3 {good}/stop-check.py"}]}],
+        "UserPromptSubmit": [{"hooks": [{"type": "command", "command": f"python3 {good}/secret-guard.py"}]}],
     }}
     path = tmp / "settings.json"
     path.write_text(json.dumps(settings))

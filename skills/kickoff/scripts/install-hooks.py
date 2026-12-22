@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Install the kickoff Claude Code hooks.
 
-Copies hooks/guard.py and hooks/stop-check.py to ~/.claude/hooks/famiglia/, then adds their handlers to
-~/.claude/settings.json: guard.py on PreToolUse (Bash), stop-check.py on Stop (observe mode). Idempotent: a handler
+Copies guard.py, stop-check.py and secret-guard.py from hooks/ to ~/.claude/hooks/famiglia/, then adds their handlers
+to ~/.claude/settings.json: guard.py on PreToolUse (Bash), stop-check.py on Stop (observe mode), secret-guard.py on
+UserPromptSubmit. Idempotent: a handler
 whose command already runs that file (with any flags, such as --enforce) is left as it is. Never removes or reorders
 existing keys or hooks, and writes settings.json.bak before changing settings.json. Exits 1 without writing when
 settings.json is not valid JSON.
 
 --probe runs each installed handler command from settings.json against a throwaway git repo and checks it fires
-(guard.py denies a commit on main, stop-check.py exits cleanly). Writes and copies nothing; exits 1 on a failure.
+(guard.py denies a commit on main, secret-guard.py blocks a fake key, stop-check.py exits cleanly). Writes and copies nothing; exits 1 on a failure.
 
 Usage: python3 install-hooks.py [--dry-run | --probe] [--settings PATH]   # --dry-run prints the plan and diff
 """
@@ -19,7 +20,8 @@ SRC = Path(__file__).resolve().parent.parent / "hooks"
 CLAUDE = Path.home() / ".claude"
 DEST = CLAUDE / "hooks" / "famiglia"
 SETTINGS = CLAUDE / "settings.json"
-HANDLERS = (("PreToolUse", "Bash", "guard.py"), ("Stop", None, "stop-check.py"))
+HANDLERS = (("PreToolUse", "Bash", "guard.py"), ("Stop", None, "stop-check.py"),
+            ("UserPromptSubmit", None, "secret-guard.py"))
 
 
 def find_command(settings, event, name):
@@ -36,6 +38,7 @@ def probe(settings):
         "guard.py": {"hook_event_name": "PreToolUse", "tool_name": "Bash",
                      "tool_input": {"command": "git commit -m probe"}},
         "stop-check.py": {"hook_event_name": "Stop", "stop_hook_active": False},
+        "secret-guard.py": {"hook_event_name": "UserPromptSubmit", "prompt": "AKI" + "A" + "ABCD1234" * 2},
     }
     failures = []
     with tempfile.TemporaryDirectory() as repo:
@@ -61,6 +64,8 @@ def probe(settings):
                     decision = None
                 if decision != "deny":
                     failures.append(f"{name}: expected a deny decision, got stdout: {r.stdout.strip()[:200]!r}")
+            elif name == "secret-guard.py" and '"decision": "block"' not in r.stdout:
+                failures.append(f"{name}: expected a block decision, got stdout: {r.stdout.strip()[:200]!r}")
     for f in failures:
         print(f"probe failed: {f}")
     if not failures:
@@ -89,7 +94,7 @@ def main():
         return probe(settings)
 
     plan = []
-    for name in ("guard.py", "stop-check.py"):
+    for _, _, name in HANDLERS:
         src, dst = SRC / name, DEST / name
         if not dst.exists():
             plan.append(("copy", src, dst, "install"))
