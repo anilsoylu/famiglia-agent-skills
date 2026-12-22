@@ -75,7 +75,7 @@ OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.m
 ## Contributing
 
 Issues and PRs are welcome. [AGENTS.md](AGENTS.md) explains the layout, the scripts and the evals. In short: edit our
-thirteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
+fourteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
 our own skills: numbered steps, an `## If something fails` table, a description of at most 60 words, and a SKILL.md
 under 500 lines.
 
