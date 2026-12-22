@@ -8,6 +8,8 @@
   a pause in the middle of a task looks the same. Not logged when a background task or wakeup will resume the session,
   or when the reply ends on a question to the user: those stops are correct.
 
+Any background task counts, so a dev server left running hides both findings.
+
 Local git only, no network. Always exits 0, so a bug here never breaks the session.
 
 It also reads the session's context size from the transcript. Past CONTEXT_WARN tokens it shows the user one line,
@@ -25,9 +27,11 @@ LOG = Path.home() / ".claude" / "hooks" / "famiglia" / "stop-observe.jsonl"
 CONTEXT_STATE = LOG.with_name("context-warned.json")
 # A claim that work goes on by itself, in English or Turkish. Waiting for the user ("onayını bekliyorum") must not match.
 WAITING = re.compile(
-    r"\bstill (running|in progress)\b|\brunning in the background\b"
-    r"|arka planda[^.\n]{0,60}(çalışıyor|sürüyor|devam ediyor)|hâlâ (çalışıyor|sürüyor)"
+    r"\bstill (running|in progress)\b|\brunning in the background\b|\bwaiting (for|on) [^.\n]{1,60} to (finish|complete|end)\b"
+    r"|arka planda[^.\n]{0,60}(çalışıyor|sürüyor|devam ediyor)|h[aâ]l[aâ] (çalışıyor|sürüyor)"
     r"|(bitmesini|sonucunu|sonuçlarını|raporunu|bulgularını) bekliyorum", re.I)
+# "Nothing is still running", or a finished feature that "now runs in the background" ("artık arka planda çalışıyor").
+NOT_WAITING = re.compile(r"\b(nothing|none|no)\b[^.\n]{0,40}\bstill (running|in progress)|\bartık arka planda", re.I)
 ASKS = re.compile(r"\?[\s*_`)\"']*$")
 CONTEXT_WARN, CONTEXT_STEP, TAIL_BYTES = 150_000, 50_000, 4 << 20
 
@@ -152,7 +156,9 @@ def main():
     resumes = bool(data.get("background_tasks") or data.get("session_crons"))
     asks = bool(ASKS.search(message))
     # Older Claude Code versions send no `background_tasks`; without it an empty wait can't be told from a real one.
-    empty_wait = "background_tasks" in data and not resumes and not asks and bool(WAITING.search(message[-400:]))
+    tail = message[-400:]
+    empty_wait = ("background_tasks" in data and not resumes and not asks
+                  and bool(WAITING.search(tail)) and not NOT_WAITING.search(tail))
     out = {}
     try:
         hint = context_hint(data, lambda: bool(found) or open_work(data["cwd"]))
@@ -162,7 +168,7 @@ def main():
         out["systemMessage"] = hint
     enforce = "--enforce" in sys.argv
     if empty_wait or found and not resumes and not asks:
-        repo, branch, keys = found or (Path(data["cwd"]).name, "", [])
+        repo, branch, keys = found or (Path(git(data["cwd"], "rev-parse", "--show-toplevel") or data["cwd"]).name, "", [])
         LOG.parent.mkdir(parents=True, exist_ok=True)
         with LOG.open("a") as f:
             f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "session": data.get("session_id", "?")[:8],

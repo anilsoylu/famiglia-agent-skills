@@ -79,8 +79,9 @@ reference resolves only on machines with a kickoff profile and is ignored for ot
 
 ## 4. Install the agents
 
-The roster has seven agents. The `references/agents/` folder next to this
-skill holds six of them (`worker`, `tester`, `explorer`, `reader`, `researcher`, `writer`). The seventh, `reviewer`, comes from
+The roster has eight agents. The `references/agents/` folder next to this
+skill holds seven of them (`worker`, `tester`, `explorer`, `reader`, `researcher`, `writer`, and `it`, which does a
+whole task alone and only when the user names it). The eighth, `reviewer`, comes from
 the sibling `review` skill: `<skills-dir>/review/reviewer.md` (for a Claude Code user install,
 `~/.claude/skills/review/reviewer.md`). `/review` spawns an agent named `reviewer` with that contract, so the installed
 one must be the same file. `~/.config/kickoff/rules.md` routes work to them.
@@ -102,7 +103,7 @@ session's model. `worker` and `explorer` replace Codex's built-in agents of the 
 
 **OpenCode:** run `python3 <this skill's folder>/scripts/install-agents.py --target opencode`. On the first run it
 prints `needs-models` and exits 2. Then run `opencode models`, ask the user one question per tier with those models as
-the options plus "inherit" (small: `reader`, `writer`; medium: `worker`, `tester`, `explorer`, `researcher`; large:
+the options plus "inherit" (small: `reader`, `writer`; medium: `worker`, `tester`, `explorer`, `researcher`; large: `it`,
 `reviewer`), and rerun with `--models small=<id>,medium=<id>,large=<id>`. The choice is saved, so later runs don't
 ask. The same run adds the rules file to the `instructions` array in OpenCode's global config (opencode.json), because
 OpenCode doesn't read `@` imports. A status of `manual` means that file isn't plain JSON; tell the user the line to add.

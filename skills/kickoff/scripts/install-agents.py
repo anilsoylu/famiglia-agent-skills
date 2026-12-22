@@ -130,7 +130,7 @@ def main():
             models = json.loads(saved.read_text())
         else:
             print("needs-models: small (reader, writer), medium (worker, tester, explorer, researcher), "
-                  "large (reviewer). Ask the user, using `opencode models` for the choices, then rerun with "
+                  "large (reviewer, it). Ask the user, using `opencode models` for the choices, then rerun with "
                   "--models small=ID,medium=ID,large=ID (a value may be 'inherit').")
             return 2
 

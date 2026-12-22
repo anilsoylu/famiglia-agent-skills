@@ -214,6 +214,13 @@ def stop_cases(root):
         ("observe mode logs the empty wait without blocking",
          stop(clean, waiting, enforce=False) == (None, "empty-wait")),
         ("waiting for the user is not an empty wait", stop(clean, "Onayını bekliyorum.") == (None, None)),
+        ("waiting for the user in English is not an empty wait",
+         stop(clean, "I'm waiting for your approval to merge.") == (None, None)),
+        ("`waiting for X to finish` is an empty wait", stop(clean, "I'm waiting for the review to finish.")[0] == "block"),
+        ("`hala` without the circumflex is an empty wait", stop(clean, "Testler hala çalışıyor.")[0] == "block"),
+        ("a negated wait is not an empty wait", stop(clean, "All checks passed; nothing is still running.") == (None, None)),
+        ("a feature that now runs in the background is not an empty wait",
+         stop(clean, "Eşitleme işi artık arka planda çalışıyor.") == (None, None)),
     ]
     return results + [
         ("small context stays quiet", hint(60_000, "s1", clean) == ""),

@@ -9,6 +9,10 @@
 - kickoff: the rules template caps routine testing (changed tests once, full suite once at the end), asks for no
   unrequested work, and keeps small reads and searches in the main thread. The `explorer` and `reader` descriptions say
   the same, and `writer` no longer has two conflicting output rules. Rerun `/kickoff` to refresh them.
+- kickoff: new agent `it`. It does one whole task alone (reading, code, tests, its own diff check) and is used only when
+  the user names it, for example "use only `it` for this". It runs on Opus at high effort, or at the effort the user
+  names. No other agent runs for that task; the main thread still
+  pushes and opens the PR. Rerun `/kickoff` to install it.
 - dev-flow: `/commit-gate` also runs on diffs with only CI, env, lockfile or config files, as `commit-gate` expects.
 - bold-store-screenshots: small fixes stay in the main thread, up to two simulators for many locales, and the section on
   why the rules exist is gone.

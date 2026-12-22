@@ -41,6 +41,10 @@ nothing, so smaller work costs less than its brief. Commands that reach outside 
 | Review a diff | `reviewer` |
 | PR text, comments, changelog, release notes | `writer` |
 
+`it` is on call: use it only when the user names it. Then give it the whole task, start no other agent for that task (no
+`reviewer`, `tester` or `writer` either), and read its diff yourself before you push. It runs at `high`; when the user
+names an effort ("use `it` at low"), pass that as the call's `effort`.
+
 If an agent is missing, use `general-purpose` with `model: "sonnet"`; in a tool without subagents, do the work in the
 main thread.
 
