@@ -3,7 +3,7 @@
 
 Usage: python3 test_install_hooks.py
 """
-import json, shutil, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HOOKS = Path(__file__).resolve().parent
@@ -40,7 +40,17 @@ def main():
         if r.returncode != 1 or "probe failed: guard.py" not in r.stdout:
             failed += 1
             print(f"FAIL broken guard path: exit {r.returncode}, stdout {r.stdout!r}, stderr {r.stderr!r}")
-    print("2 cases,", "all passed" if not failed else f"{failed} failed")
+    with tempfile.TemporaryDirectory() as d:  # a real install into an empty home, then a second run
+        env = {**os.environ, "HOME": d}
+        r, again = (subprocess.run([sys.executable, str(INSTALLER)], capture_output=True, text=True, env=env) for _ in "ab")
+        hooks = json.loads((Path(d) / ".claude" / "settings.json").read_text())["hooks"]
+        for event, name in (("PreToolUse", "guard.py"), ("Stop", "stop-check.py"), ("UserPromptSubmit", "secret-guard.py")):
+            commands = [h["command"] for g in hooks.get(event, []) for h in g["hooks"]]
+            copied = (Path(d) / ".claude" / "hooks" / "famiglia" / name).is_file()
+            if not copied or len(commands) != 1 or name not in commands[0] or "Nothing to do" not in again.stdout:
+                failed += 1
+                print(f"FAIL install {name}: copied {copied}, commands {commands}, second run {again.stdout!r}")
+    print("3 cases,", "all passed" if not failed else f"{failed} failed")
     return 1 if failed else 0
 
 

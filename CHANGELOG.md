@@ -3,7 +3,7 @@
 ## 1.1.21 — 2026-12-22
 - kickoff: new hook `secret-guard.py` (UserPromptSubmit) stops a message that holds a live-looking credential (Sentry,
   GitHub, Anthropic, OpenAI, AWS, Stripe, npm, Slack, Google, Supabase, PostHog personal keys, private keys, remote
-  database URLs with a password) before the model sees it. Start the message with `secret:` (or `gizli:`) to send one on
+  database URLs with a password) before the model sees it. Start the message with `secret:` to send one on
   purpose; the model is then told to use it only for that task and never repeat it. Plain passwords are not caught.
   Rerun `/kickoff` (or `install-hooks.py`) to install it.
 

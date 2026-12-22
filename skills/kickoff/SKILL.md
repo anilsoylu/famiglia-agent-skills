@@ -133,7 +133,7 @@ doesn't guarantee a rule, so these hooks enforce what must hold:
   finished, and finish and commit first, then `/clear`, when it isn't. It never suggests `/compact`, whose summary
   loses context.
 - `hooks/secret-guard.py` (UserPromptSubmit) stops a message that holds a live-looking key or token before the model
-  sees it, because it would stay in the transcript. A message that starts with `secret:` (or `gizli:`) goes through on
+  sees it, because it would stay in the transcript. A message that starts with `secret:` goes through on
   purpose. It matches known prefixes only, so a plain password passes.
 - All three are best effort, a tripwire and not a sandbox; the real protection stays in the rules file and local-only
   database credentials.
