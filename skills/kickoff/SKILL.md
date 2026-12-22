@@ -116,8 +116,8 @@ installed agents may only appear after a reload or in a new session.
 
 ## 5. Install the hooks
 
-Claude Code only; other agents skip this step and the report says hooks are Claude Code only. Two rules in the rules file
-get a hook that enforces them, because markdown alone doesn't guarantee them:
+Claude Code only; other agents skip this step and the report says hooks are Claude Code only. Markdown alone
+doesn't guarantee a rule, so these hooks enforce what must hold:
 
 - `hooks/guard.py` (PreToolUse, Bash) denies `git commit` on the default branch, and migration, seed or schema-push
   commands whose database host isn't `localhost`, `127.0.0.1`, `::1` or a compose service, and asks the user when it
@@ -132,7 +132,10 @@ get a hook that enforces them, because markdown alone doesn't guarantee them:
   session's context size and, past 150k tokens, shows the user one line per 50k step: `/clear` when the work is
   finished, and finish and commit first, then `/clear`, when it isn't. It never suggests `/compact`, whose summary
   loses context.
-- Both are best effort, a tripwire and not a sandbox; the real protection stays in the rules file and local-only
+- `hooks/secret-guard.py` (UserPromptSubmit) stops a message that holds a live-looking key or token before the model
+  sees it, because it would stay in the transcript. A message that starts with `secret:` goes through on
+  purpose. It matches known prefixes only, so a plain password passes.
+- All three are best effort, a tripwire and not a sandbox; the real protection stays in the rules file and local-only
   database credentials.
 
 Steps:

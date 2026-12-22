@@ -39,7 +39,7 @@ the profile is complete), or delete `profile.json` to be asked again. To move pr
 
 ### Hooks (Claude Code only)
 
-`kickoff` can install two hooks into `~/.claude/settings.json`. It shows a dry run and asks first, and it
+`kickoff` can install three hooks into `~/.claude/settings.json`. It shows a dry run and asks first, and it
 backs up the file before writing:
 
 - `guard.py` (PreToolUse on Bash) denies `git commit` on the default branch, and migration, seed or schema-push
@@ -50,6 +50,8 @@ backs up the file before writing:
   running. `stop-check.py --report` summarizes the log. Adding `--enforce` to its handler sends the agent back once for
   such an empty wait; unfinished work is only logged. Past 150k tokens of context it also suggests `/clear` to the user, once per 50k
   step; with work still open it says to finish and commit first. It never suggests `/compact`.
+- `secret-guard.py` (UserPromptSubmit) stops a message that holds a known key or token format (GitHub, Sentry, AWS,
+  Stripe and others) before the model sees it. Start the message with `secret:` to send one on purpose.
 
 ```bash
 python3 skills/kickoff/scripts/install-hooks.py --dry-run   # see what it adds

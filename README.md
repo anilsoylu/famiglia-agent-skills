@@ -68,7 +68,7 @@ All the tables (code, design, SEO, writing, growth): [docs/guide.md](docs/guide.
 famiglia is thirteen skills of its own (`dev-flow`, `review`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
 `find-state-machines`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `bold-store-screenshots`, `kickoff`) plus the best
 skills they hand work to, bundled unchanged from their authors. `kickoff` can also install subagents (Claude Code, Codex,
-OpenCode) and two hooks (Claude Code only). The full list is in [docs/skills.md](docs/skills.md); how it all fits together is in
+OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.md](docs/skills.md); how it all fits together is in
 [docs/guide.md](docs/guide.md).
 
 ## Contributing
