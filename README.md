@@ -59,14 +59,15 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | "start SEO for mysite.com" | `seo-agency` → onboarding: asks the stage and your data sources, sets up `agency/` in your project |
 | "write a page for <keyword>" | brief → write → fresh-context review → ship list |
 | "fix this text, it reads like AI" | `no-tropes` or `humanizer` |
+| "should I build this app or game?", "make my game shareable" | `app-idea-test`: tests the idea before any code, then designs a share moment that needs no reward |
 | "why aren't users staying or paying?" | `product-growth-audit`: read-only audit of activation, retention and paid conversion, ends in a prioritized plan |
 
 All the tables (code, design, SEO, writing, growth): [docs/guide.md](docs/guide.md#use).
 
 ## What's inside
 
-famiglia is thirteen skills of its own (`dev-flow`, `review`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
-`find-state-machines`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `bold-store-screenshots`, `kickoff`) plus the best
+famiglia is fourteen skills of its own (`dev-flow`, `review`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
+`find-state-machines`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `app-idea-test`, `bold-store-screenshots`, `kickoff`) plus the best
 skills they hand work to, bundled unchanged from their authors. `kickoff` can also install subagents (Claude Code, Codex,
 OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.md](docs/skills.md); how it all fits together is in
 [docs/guide.md](docs/guide.md).
@@ -74,7 +75,7 @@ OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.m
 ## Contributing
 
 Issues and PRs are welcome. [AGENTS.md](AGENTS.md) explains the layout, the scripts and the evals. In short: edit our
-thirteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
+fourteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
 our own skills: numbered steps, an `## If something fails` table, a description of at most 60 words, and a SKILL.md
 under 500 lines.
 
