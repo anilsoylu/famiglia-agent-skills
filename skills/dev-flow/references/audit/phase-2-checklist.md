@@ -67,8 +67,9 @@
 
 12. **Secrets hygiene**
     - Check current tracked files and repository history for `.env` files, private keys, provider tokens, database credentials, signing secrets, and other sensitive values.
+    - Search so that no value reaches your output: a scanner with redaction on (`gitleaks --redact`), or commands that print locations only (`git grep -lE '<pattern>'` for files, `git log --all --format=%h --name-only -G '<pattern>'` for history). Never use a plain `grep`, `git show` or `git log -p` for this, and never open a matching file to look at the value.
     - Inspect client-delivered variables such as `EXPO_PUBLIC_*`, `NEXT_PUBLIC_*`, and `VITE_*`; confirm no secret is exposed under the assumption that a public-prefix variable is private.
-    - Verify development environment files do not contain production credentials and that logs, artifacts, source maps, and build output do not leak secrets.
+    - Verify development environment files do not contain production credentials (compare key names and hosts, never values) and that logs, artifacts, source maps, and build output do not leak secrets.
     - If a secret appears exposed, do not print it. Identify its location safely and recommend revocation/rotation; do not rotate it without approval.
 
 13. **Production configuration and fail-safe startup**
