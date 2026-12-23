@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.27 — 2026-12-24
+- kickoff: `env-check.sh` could print a password into the report. This happened when a `*_HOST` value held
+  `user:password@host` or a URL, when a password in a database URL had an unescaped slash, when a variable had a default
+  value, or when a password in the git remote held an `@`. It now prints a value only when it is a plain host, and
+  `hidden` (`unreadable host`) otherwise. Found by Socket's scan on skills.sh.
+
 ## 1.1.26 — 2026-12-24
 Fixes from the Snyk report on skills.sh (`dev-flow`, `kickoff`).
 - dev-flow: the audit's secret search prints file and commit only, or uses a scanner with redaction, so a found key never
