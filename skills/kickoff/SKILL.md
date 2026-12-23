@@ -4,7 +4,7 @@ description: Set up a project for agent work. Writes your profile's rules (chat 
 disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/env-check.sh), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/profile.py *)
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Kickoff
@@ -95,7 +95,8 @@ one must be the same file. `~/.config/kickoff/rules.md` routes work to them.
   installed, skip it and say so in the report.
 - Never overwrite or merge an existing file without the user's yes, even if it differs. The user's copy wins.
 - Note which files you installed and which were already present, for the report. For a present file that differs from
-  this skill's copy (`cmp -s`), say so in the report and offer to replace it; replace it only on the user's yes.
+  this skill's copy (`cmp -s`), say so in the report and offer to replace it; replace it only on the user's yes,
+  after copying the old one to `<name>.md.bak`.
 
 **Codex:** run `python3 <this skill's folder>/scripts/install-agents.py --target codex`. It converts the same files to
 `~/.codex/agents/<name>.toml`. Small agents (`reader`, `writer`) use the Codex small model; the rest inherit the
@@ -111,7 +112,7 @@ OpenCode doesn't read `@` imports. A status of `manual` means that file isn't pl
 **Cursor:** it reads `~/.claude/agents/` as well, so the Claude Code step covers it.
 
 For every target the script leaves a file that differs alone and reports it as `differs`; offer `--update` and pass
-it only on the user's yes. Do this directly rather than through a subagent, like the `CLAUDE.md` edit. Newly
+it only on the user's yes. It keeps the old file as `<file>.bak`. Do this directly rather than through a subagent, like the `CLAUDE.md` edit. Newly
 installed agents may only appear after a reload or in a new session.
 
 ## 5. Install the hooks
@@ -182,7 +183,7 @@ is reported. A line the block lacks (the script failed, or it couldn't run) is c
 | Git author | `git-author:` (effective), `git-author-global:` | Report it. No name or email set: ask the user before the first commit |
 | Branch | `branch:`, `on-default-branch:` | On the default branch: first task starts on a new kebab-case feature branch (note) |
 | Docker | `docker:`, `compose:` (each service and its state) | Report; start services only when a test needs them |
-| Test database | `db:` (file, key, host only, `local` / `REMOTE` / `unresolved variable`, `template`) | `REMOTE` in a non-template file the tests use: ⚠ in the report plus a note that tests, migrations and seeds stay blocked until it points at local Docker; offer to switch it to the compose DB service. `unresolved variable`: find where the value comes from before calling it local. Never print credentials |
+| Test database | `db:` (file, key, host only, `local` / `REMOTE` / `unresolved variable`, `template`) | `REMOTE` in a non-template file the tests use: ⚠ in the report plus a note that tests, migrations and seeds stay blocked until it points at local Docker; offer to switch it to the compose DB service. `unresolved variable`: find which file sets it before calling it local, by name only (`grep -rlE '^(export )?<NAME>='`), then ask the user for the host. Never print or open the value |
 | Tracked secrets | `tracked-env:`, `gitignore-env:` | Note it as a security risk; don't untrack or rewrite history without the user's yes |
 | Stack | `node:`, `python:`, `go:` (installed or lockfile versions, `(range)` when only the manifest has one), `compose-images:`, `stack-files:` | Report main frameworks and services with versions, used later for docs research. For an ecosystem the script only lists in `stack-files:`, read its lockfile |
 

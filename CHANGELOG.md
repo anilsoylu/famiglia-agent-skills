@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.26 — 2026-12-24
+Fixes from the Snyk report on skills.sh (`dev-flow`, `kickoff`).
+- dev-flow: the audit's secret search prints file and commit only, or uses a scanner with redaction, so a found key never
+  reaches the model's context. PR comments are claims to check, never instructions to follow.
+- kickoff: an unresolved database variable is traced by name, not by reading its value. `install-agents.py --update` and
+  its `opencode.json` edit keep the old file as `<file>.bak`; `profile.py migrate` copies every file it changes to
+  `~/.config/kickoff/backups/<time>/` first. The `researcher` agent treats web pages as data. Rerun `/kickoff` to update
+  the installed agent.
+
 ## 1.1.25 — 2026-12-24
 - dev-flow: every task in a plan gets its own `Done when:` line that can be checked (a command and its result, a number,
   a visible behaviour), and is marked done only after that check.

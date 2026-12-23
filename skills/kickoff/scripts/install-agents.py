@@ -15,12 +15,13 @@ is converted to the target's format:
 
 Model tiers come from each agent's Claude `model:` field: haiku = small, sonnet = medium, opus = large.
 
-An existing file that differs is reported and left alone unless --update is given. Writes nothing with --dry-run.
+An existing file that differs is reported and left alone unless --update is given. Every file it replaces or edits is
+first copied to <file>.bak. Writes nothing with --dry-run.
 
 Usage: python3 install-agents.py --target codex|opencode [--models small=ID,medium=ID,large=ID|inherit] [--update]
                                  [--dry-run]
 """
-import argparse, json, os, sys
+import argparse, json, os, shutil, sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -97,6 +98,13 @@ def opencode_file(meta, body, models):
     return "\n".join(lines + ["---", "", body]) + "\n"
 
 
+def write(path, text):
+    """Write `text`, keeping the file it replaces as <file>.bak."""
+    if path.exists():
+        shutil.copy2(path, path.with_name(path.name + ".bak"))
+    path.write_text(text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", choices=("codex", "opencode"), required=True)
@@ -154,7 +162,7 @@ def main():
             cfg["instructions"] = cfg.get("instructions", []) + [rules_path]
             if not args.dry_run:
                 config.mkdir(parents=True, exist_ok=True)
-                cfg_file.write_text(json.dumps(cfg, indent=2) + "\n")
+                write(cfg_file, json.dumps(cfg, indent=2) + "\n")
         print(f"instructions  {status} ({cfg_file})" + (f': add "{rules_path}" to instructions' if status == "manual" else ""))
 
     plan = []
@@ -180,7 +188,7 @@ def main():
         return 0
     dest.mkdir(parents=True, exist_ok=True)
     for path, text, _ in plan:
-        path.write_text(text)
+        write(path, text)
     if saved and args.models:
         saved.write_text(json.dumps(models, indent=2) + "\n")
     print("done")

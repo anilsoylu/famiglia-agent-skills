@@ -7,7 +7,8 @@ Usage:
   profile.py render                       write ~/.config/kickoff/rules.md from references/rules.template.md
   profile.py migrate --root DIR [--dry-run]
                                           swap old start-anil-session blocks in CLAUDE.md and AGENTS.md
-                                          for the kickoff block
+                                          for the kickoff block; the old files are kept in
+                                          ~/.config/kickoff/backups/<time>/
 
 The profile lives at a fixed path (not XDG) because CLAUDE.md imports need a literal path.
 """
@@ -15,7 +16,9 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
+import time
 from pathlib import Path
 
 CONFIG_DIR = Path.home() / ".config" / "kickoff"
@@ -151,6 +154,7 @@ def cmd_migrate(args):
         files.setdefault(path.resolve(), []).append(path)
     verb = "would change" if args.dry_run else "changed"
     changed = skipped = 0
+    backups = CONFIG_DIR / "backups" / time.strftime("%Y%m%d-%H%M%S")
     for real, paths in sorted(files.items()):
         names = {p.name for p in paths} | {real.name}
         block = NEW_CLAUDE if "CLAUDE.md" in names else NEW_AGENTS  # keep the @ import when CLAUDE.md reads it
@@ -162,6 +166,9 @@ def cmd_migrate(args):
             if new == text:
                 continue
             if not args.dry_run:
+                kept = backups / real.relative_to(real.anchor)
+                kept.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(str(real), str(kept))
                 with open(str(real), "w", encoding="utf-8", newline="") as f:
                     f.write(new)
         except (OSError, UnicodeError) as e:
@@ -171,6 +178,8 @@ def cmd_migrate(args):
         changed += 1
         print("%s: %s" % (verb, shown))
     print("%d file(s) %s, %d skipped" % (changed, verb, skipped))
+    if changed and not args.dry_run:
+        print("backup: %s" % backups)
     return 1 if skipped else 0
 
 
