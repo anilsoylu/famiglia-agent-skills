@@ -6,7 +6,8 @@
 dev-flow: one stage at a time
 
   plan     risk review, "what if the server dies or scales?",
-           a plan file you approve before any code
+           a plan file you approve before any code, with a checkable
+           "Done when:" line per task
   build    ui-flow (Emil Kowalski's design flows), ui-only,
            vercel-react-best-practices, tests first for bug fixes
   review   inefficiency pass, /review, /simplify
@@ -27,6 +28,10 @@ seo-agency: strategy → pages → links → technical → AI visibility → wee
 ```
 
 Every hand-off has a fallback, so a skill still works when you install it alone.
+
+Three optional files in your project hold its principles: `docs/product.md`, `docs/design.md` and `docs/security.md`.
+`dev-flow`, `commit-gate` and the `reviewer` agent read them when they exist. They can add a check, never waive one.
+`/kickoff` offers once to write a short threat model to `docs/security.md`.
 
 ### Your profile (`kickoff`)
 

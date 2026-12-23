@@ -5,7 +5,7 @@ description: >-
   For "ready to commit", "check before I commit". A standalone perf or security question goes to that skill.
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/classify-diff.py), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/classify-diff.py *)
 metadata:
-  version: 0.3.0
+  version: 0.4.0
 ---
 
 # Commit gate
@@ -36,6 +36,9 @@ named a range or branch, run it again with that as the argument (`... classify-d
   `/perf`, `/optimize` or `/security-audit`. CI files, env files, lockfiles and config still get `/security-audit`. An `error:` line, or no output at
   all (no `python3`): fix the cause, or classify by hand from `git diff HEAD --stat` and
   `git ls-files --others --exclude-standard` with the same three groups.
+- Read the project's principles when they exist and the gate goes on: `docs/security.md` (threat model) for step 3,
+  `docs/product.md` for limits and promises the diff must keep, `docs/design.md` only when the diff touches UI. A diff
+  that breaks one is a finding that cites the line. They can add a check, never waive a blocker.
 
 ## 1. Perf → `/perf`
 

@@ -148,6 +148,15 @@ if [ -n "$root" ]; then
     || echo "gitignore-env: .env NOT ignored"
 fi
 
+# Threat model: docs/security.md, else a file named like one. "declined" is the user's earlier no, kept in this clone's
+# git config. SECURITY.md doesn't count: it says how to report a vulnerability.
+threat=""
+[ -f docs/security.md ] && threat=docs/security.md
+[ -z "$threat" ] && threat=$(find . -maxdepth 3 \( "${PRUNE[@]}" \) -prune -o -type f -iname '*threat*model*.md' -print \
+  2>/dev/null | sed 's#^\./##' | sort | head -1)
+[ -z "$threat" ] && [ -n "$root" ] && threat=$(git config --local kickoff.threat-model 2>/dev/null)
+echo "threat-model: ${threat:-none}"
+
 # Stack: installed or lockfile versions first, manifest range otherwise
 manifests=$(find . -maxdepth 3 \( "${PRUNE[@]}" \) -prune -o -type f \( -name package.json -o -name go.mod \
   -o -name Cargo.toml -o -name pyproject.toml -o -name requirements.txt -o -name Gemfile -o -name composer.json \

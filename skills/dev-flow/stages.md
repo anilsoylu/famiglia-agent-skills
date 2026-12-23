@@ -7,7 +7,9 @@ row to the table in SKILL.md if it changes what the stage runs.
 
 Goal: decide how to build it before writing it, with the failure modes on the table.
 
-1. Read `references/guardian/core.md` (role, core instructions, working procedure). It's the standing brief for the whole flow.
+1. Read `references/guardian/core.md` (role, core instructions, working procedure). It's the standing brief for the whole
+   flow. Then read the project's principles when they exist: `docs/product.md` (who it's for, what it must not become),
+   `docs/design.md` (UI rules) and `docs/security.md` (threat model). A plan that goes against one says so and asks.
 2. Map the feature's data flows and trust boundaries. Pick the guardian sections that apply and read only those:
    auth/users/input → `references/guardian/A-appsec-identity.md` · schema/queries → `references/guardian/B-database.md` · multiple services/retries → `references/guardian/C-distributed.md` ·
    cache/queue/async → `references/guardian/D-cache-queues.md` · new endpoints/webhooks → `references/guardian/E-http-api.md` · infra/deploy → `references/guardian/F-cloud-infra.md`, `references/guardian/H-delivery-release.md` ·
@@ -20,14 +22,18 @@ Goal: decide how to build it before writing it, with the failure modes on the ta
    and "When it scales". It's for decisions that are expensive to change later (where state lives, idempotency,
    what's synchronous). Leave the rest to the end stage.
 5. For non-trivial work, write the plan to a file: Plan mode's plan file when available, else the repo's `plans/` folder
-   in its naming style (e.g. 004-team-invites.md), else a new `plans/<feature>.md`. End with that file's full
-   absolute path and get approval before coding.
+   in its naming style (e.g. 004-team-invites.md), else a new `plans/<feature>.md`.
+6. Give every task in it its own `Done when:` line that someone else can check: a command and its result, a number with
+   its limit, or a behaviour to see in the app. "Works correctly" or "is fast" is not one. If you can't write the line,
+   the task is unclear: ask, or split it. A task is marked done only after its line was checked.
+7. End with the plan file's full absolute path and get approval before coding.
 
 ## build
 
 Goal: write the change the way this repo already writes code.
 
-1. Follow existing conventions (CLAUDE.md, neighbors of the file being changed). Extend existing helpers instead of adding parallel ones.
+1. Follow existing conventions (CLAUDE.md, neighbors of the file being changed), plus `docs/product.md`,
+   `docs/design.md` and `docs/security.md` when they exist and you haven't read them in this session. Extend existing helpers instead of adding parallel ones.
 2. UI work: `/ui-flow` picks and runs one of Emil Kowalski's design flows. React/Next.js: `vercel-react-best-practices` (both ship
    with famiglia), plus `vercel:nextjs` / `vercel:shadcn` when the repo uses them and the Vercel plugin is installed. Client code that
    fetches or subscribes to backend data: `references/frontend-data.md`.
