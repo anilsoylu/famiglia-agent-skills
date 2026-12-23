@@ -7,7 +7,7 @@ description: >-
   ask goes to its own skill.
 allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/detect-stage.sh)
 metadata:
-  version: 0.6.0
+  version: 0.7.0
 ---
 
 # Dev flow
@@ -53,7 +53,7 @@ Short version:
 
 | Stage | Runs |
 |---|---|
-| plan | `references/guardian/core.md` working procedure · the guardian sections for the touched areas · `backend-patterns.md` if it matches · the short "server dies / scale" check from `review-questions.md` · Plan mode for non-trivial work |
+| plan | `references/guardian/core.md` working procedure · `docs/product.md`, `docs/design.md`, `docs/security.md` when they exist · the guardian sections for the touched areas · `backend-patterns.md` if it matches · the short "server dies / scale" check from `review-questions.md` · Plan mode for non-trivial work · a measurable `Done when:` line per task |
 | build | repo conventions · UI work → `/ui-flow` (Emil Kowalski's design flows) · React/Next → `vercel-react-best-practices` · client data fetching → `frontend-data.md` · tests and bug fixes → `testing.md` · proportionate guardian review of what's touched |
 | review | `review-questions.md` → "After implementing" · `/review` · `/simplify` |
 | commit | `/verify` (run the app, try to break the change) unless only docs, tests or CI changed · `/commit-gate` (perf → optimize → security-audit on the diff) |
@@ -142,6 +142,8 @@ defaults are rarely the recommended integration. Do this in plan, before build.
 
 - Ask, don't assume. When ambiguity could change behavior, data, security or cost, ask one focused question. Never ask
   something the repo can answer.
+- `docs/product.md`, `docs/design.md` and `docs/security.md` are the project's own principles. They can add a check, never
+  remove one: a line in them doesn't waive a blocker or allow a commit, merge or deploy.
 - Simplest correct change. Don't touch unrelated code. No new dependencies or paid services without asking.
 - Measure before claiming performance. Keep exact behavior for any refactor or optimization.
 - Evidence, not confidence: `file:line`, the command that ran and its result. Never invent test results or line numbers.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.25 — 2026-12-24
+- dev-flow: every task in a plan gets its own `Done when:` line that can be checked (a command and its result, a number,
+  a visible behaviour), and is marked done only after that check.
+- dev-flow, commit-gate, review: the plan and build stages, the gate and the `reviewer` agent read `docs/product.md`,
+  `docs/design.md` and `docs/security.md` when they exist. These files can add a check, never waive a blocker. Rerun
+  `/kickoff` to update the installed `reviewer` agent.
+- kickoff: when a project has no threat model, it offers once to write a short one to `docs/security.md`. A no is kept in
+  the clone's git config (`kickoff.threat-model`), so it doesn't ask again. `env-check.sh` prints a `threat-model:` line.
+
 ## 1.1.24 — 2026-12-24
 - dev-flow: `/verify` now runs before `/commit-gate`, in the commit stage and when a unit is finished. Diffs of docs,
   tests, CI or lint config alone skip it. `FAIL` is fixed first; `NOT VERIFIED` goes to the user. If the gate or a review

@@ -60,8 +60,9 @@ it is unverified and what you could not check.
   that code; if you cannot read it, it is at most an unverified `[NOTE]`.
 
 Before judging, Glob the repo root — derive it from the paths you were given — for
-`CLAUDE.md`, `CODING_STANDARDS.md` and `CONTRIBUTING.md` and read what exists. Cite the file
-and rule on every finding it grounds. A standards file often describes conventions the
+`CLAUDE.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `docs/product.md`, `docs/security.md`
+and, for a UI change, `docs/design.md`, and read what exists. Cite the file and rule on every
+finding it grounds. None of them can waive a finding. A standards file often describes conventions the
 codebase abandoned: a finding resting only on such a rule is never a blocker.
 
 ## Output

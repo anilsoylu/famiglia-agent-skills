@@ -4,7 +4,7 @@ description: Set up a project for agent work. Writes your profile's rules (chat 
 disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/env-check.sh), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/profile.py *)
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Kickoff
@@ -36,7 +36,7 @@ again), then `/kickoff` again.
 
 ## 2. Find the project
 
-`scripts/env-check.sh` runs the fixed checks of steps 2 and 7 and prints one `key: value` report. If an `ENV-CHECK`
+`scripts/env-check.sh` runs the fixed checks of steps 2, 7 and 8 and prints one `key: value` report. If an `ENV-CHECK`
 block appears below, use it. Otherwise run `bash <this skill's folder>/scripts/env-check.sh` from the project
 directory and use its output.
 
@@ -186,7 +186,20 @@ is reported. A line the block lacks (the script failed, or it couldn't run) is c
 | Tracked secrets | `tracked-env:`, `gitignore-env:` | Note it as a security risk; don't untrack or rewrite history without the user's yes |
 | Stack | `node:`, `python:`, `go:` (installed or lockfile versions, `(range)` when only the manifest has one), `compose-images:`, `stack-files:` | Report main frameworks and services with versions, used later for docs research. For an ecosystem the script only lists in `stack-files:`, read its lockfile |
 
-## 8. Report
+## 8. Offer a threat model
+
+Read the `threat-model:` line of the `ENV-CHECK` block. A path or `declined`: skip this step. `none`:
+
+1. Ask once: write a short threat model to `docs/security.md`? (AskUserQuestion in Claude Code.) `/dev-flow`,
+   `/commit-gate` and the `reviewer` agent read that file. Skip the question when there is no code yet or
+   this isn't a git repo.
+2. On no, run `git config --local kickoff.threat-model declined`, so later runs in this clone don't ask again.
+3. On yes, read the entry points, auth and data stores, then write at most 40 lines: what is worth protecting, who could
+   attack it and from where, the trust boundaries, the rules that must hold (each one checkable in a diff, with the file
+   that enforces it today), and what is out of scope. Mark what you inferred as `(assumed)` and ask the user to confirm
+   those lines. A hole you find goes to the user in the report, not into the file: the repo may be public.
+
+## 9. Report
 
 Write the report in the profile's `chat_language`: translate the labels below too. Use ✓ for OK, ✗ for missing or
 failed, ⚠ for works but risky. Then a notes list for anything that needs attention (only include notes that apply),
@@ -204,6 +217,7 @@ CLAUDE.md: rules wired | already wired | updated (old start-anil-session block r
 AGENTS.md: rules wired | already wired | updated (old start-anil-session block replaced)
 Agents (<tool>): installed <list> | present, untouched <list> | older version, replace? <list>
 Hooks: installed (observe mode) | already installed | skipped | Claude Code only; probe ok | probe failed
+Threat model: <path> | written, confirm the assumed lines | declined
 Project guards: added (hooks, settings[, <acceptance path>]) | already in place | skipped | Claude Code only
 
 Notes:
@@ -231,6 +245,7 @@ What should we work on?
 | `scripts/install-agents.py` exits 2 with `needs-models` | Ask the user for the three OpenCode tiers, then rerun with `--models`. |
 | `scripts/install-agents.py` prints `instructions  manual` | The OpenCode config has comments or trailing commas, so the script left it alone. Tell the user to add `"~/.config/kickoff/rules.md"` to its `instructions` array by hand. |
 | `opencode models` fails or lists nothing | Rerun with `--models small=inherit,medium=inherit,large=inherit` and note that every agent uses the session's model. |
+| No `threat-model:` line in the report | An older `scripts/env-check.sh` ran. Look for `docs/security.md` yourself, then follow step 8. |
 | `gh` is missing or not logged in | Report GitHub as ✗ and tell the user to run `gh auth login`; `/cpr` and merge wait until then. |
 
 From here on, plan in the main thread and hand work to the agents as the rules file routes them.
