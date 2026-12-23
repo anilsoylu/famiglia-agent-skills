@@ -52,6 +52,7 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | You say | What runs |
 |---|---|
 | "let's build team invites" | `dev-flow` → plan: risk review, "what if the server dies / scales" check, a plan file for approval |
+| "does it really work?" / `/verify` | `verify`: starts the app, uses what changed, tries to break it, and saves how it did that for the next run |
 | "ready to commit" / `/commit-gate` | `/perf` → `/optimize` → `/security-audit` on the diff, one go/no-go report. Never commits |
 | "open a PR" / `/cpr` | `clean` → `pr-update`, ends with the PR link |
 | "merge to master" | `dev-flow` → merge: `/cpr`, then waits for green checks, merges and pulls |
@@ -66,7 +67,7 @@ All the tables (code, design, SEO, writing, growth): [docs/guide.md](docs/guide.
 
 ## What's inside
 
-famiglia is fourteen skills of its own (`dev-flow`, `review`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
+famiglia is fifteen skills of its own (`dev-flow`, `review`, `verify`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
 `find-state-machines`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `app-idea-test`, `bold-store-screenshots`, `kickoff`) plus the best
 skills they hand work to, bundled unchanged from their authors. `kickoff` can also install subagents (Claude Code, Codex,
 OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.md](docs/skills.md); how it all fits together is in
@@ -75,7 +76,7 @@ OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.m
 ## Contributing
 
 Issues and PRs are welcome. [AGENTS.md](AGENTS.md) explains the layout, the scripts and the evals. In short: edit our
-fourteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
+fifteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
 our own skills: numbered steps, an `## If something fails` table, a description of at most 60 words, and a SKILL.md
 under 500 lines.
 

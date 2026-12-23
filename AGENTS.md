@@ -14,9 +14,9 @@ Keep every skill portable. Write instructions any agent can follow. Name a tool 
 ## Two kinds of skill
 
 - **Ours**: `app-idea-test`, `bold-store-screenshots`, `ci-speed`, `commit-gate`, `dev-flow`, `find-state-machines`,
-  `optimize`, `papercut`, `product-growth-audit`, `review`, `seo-agency`, `kickoff`, `suck-codebase`, `ui-flow`. Edit them
-  directly. Keep their descriptions short, because every description is read in every session (`python3 scripts/skill-size.py` shows
-  the sizes).
+  `optimize`, `papercut`, `product-growth-audit`, `review`, `seo-agency`, `kickoff`, `suck-codebase`, `ui-flow`,
+  `verify`. Edit them directly. Keep their descriptions short, because every description is read in every session
+  (`python3 scripts/skill-size.py` shows the sizes).
 - **Vendored**: everything listed in `vendor.json`. These are byte-for-byte copies of upstream, so `npx skills update`
   can replace them without conflict. **Never edit them.** To update one, bump its `ref` (or run `--latest`) and sync.
   If a vendored skill does something we don't want, change our own skill that calls it.
