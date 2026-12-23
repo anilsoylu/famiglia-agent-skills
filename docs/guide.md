@@ -10,7 +10,8 @@ dev-flow: one stage at a time
   build    ui-flow (Emil Kowalski's design flows), ui-only,
            vercel-react-best-practices, tests first for bug fixes
   review   inefficiency pass, /review, /simplify
-  commit   commit-gate: perf → optimize → security-audit,
+  commit   verify: run the app and try to break the change (code only);
+           commit-gate: perf → optimize → security-audit,
            one go/no-go report, never commits; Markdown-only diffs skip it
   merge    /cpr (clean → pr-update), then /review (review-tier.mjs
            picks the tier, none/medium skip it), CI waited on in the

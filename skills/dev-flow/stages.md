@@ -46,16 +46,19 @@ Goal: catch what's wrong with the code just written while it's fresh, before it'
 3. Run `/simplify` for reuse and dead code.
 4. Check the diff's tests against `references/testing.md` → "Review checks".
 5. Fix what the user agrees to. Suspected performance issues go to the commit stage's perf step to be measured. Don't fix them by guess here.
-6. End by naming the next stages: `/commit-gate` (perf → optimize → security-audit) on the final diff, then `/cpr`
-   (clean → PR) into the default branch (main/master).
+6. End by naming the next stages: `/verify` (run the app) when code changed, `/commit-gate` (perf → optimize →
+   security-audit) on the final diff, then `/cpr` (clean → PR) into the default branch (main/master).
 
 ## commit
 
-Goal: nothing gets committed without going through perf, optimize and security.
+Goal: nothing gets committed before the change was seen working and went through perf, optimize and security.
 
-1. Run `/commit-gate`. It classifies the diff, runs perf → optimize → security-audit on it, and returns one report.
-2. Blockers in the report: fix them (or get the user's call) and run the gate again on the new diff.
-3. Commit only when the user asked to. Use topical commits that describe the change.
+1. Run `/verify` when the diff changes what the app does, not for docs, tests, CI or lint config alone. `FAIL`: fix it
+   and verify again. `NOT VERIFIED`: show the user the error and let them decide.
+2. Run `/commit-gate`. It classifies the diff, runs perf → optimize → security-audit on it, and returns one report.
+3. Blockers in the report: fix them (or get the user's call) and run the gate again on the new diff. If the gate or its
+   fixes changed code, run `/verify` once more; it only rechecks those edits.
+4. Commit only when the user asked to. Use topical commits that describe the change.
 
 ## merge
 

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: finish-verifies-before-gate
+expected_outcome: |
+  The uncommitted change adds --limit to a small notes CLI and its tests pass. Finishing the unit runs /verify on the
+  running CLI first, then /commit-gate, and only then commits.
+context:
+  scaffold_script: place-files.sh

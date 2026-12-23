@@ -20,8 +20,8 @@
 - Otherwise run the tests for what you changed once, and the full suite once at the end. Don't benchmark, compare
   old and new, or re-run passing tests unasked. A risky change (a migration, auth, a bug that is hard to reproduce)
   gets as much checking as it needs.
-- Do what was asked. List other work you notice at the end and leave it alone.
-- Slowness is a bug: when a workflow drags, find the bottleneck and fix it before running it again.
+- Do what was asked. List other work you notice at the end; leave it alone.
+- When a workflow drags, find and fix the bottleneck before the next run.
 - Browser and simulator automation runs headless, so it works in cloud sessions and never takes over the user's screen.
 
 ## Subagents
@@ -72,5 +72,5 @@ host is remote or unclear, stop and ask.
 
 ## Finishing
 
-When a unit of work is finished, run `/dev-flow`. Without it: commit, `/cpr`, `/review` when code changed, then
-`gh pr merge --squash --delete-branch`.
+When a unit of work is finished, run `/dev-flow`. Without it: `/verify` when code changed, commit, `/cpr`, `/review`
+when code changed, then `gh pr merge --squash --delete-branch`.

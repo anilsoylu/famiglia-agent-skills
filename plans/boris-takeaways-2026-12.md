@@ -43,7 +43,13 @@ Measured on 2026-12-24:
   - Headless, `ios-simulator-ops` for simulators, local databases only.
   - Done when: it catches a planted runtime bug in a sample project whose tests pass, and `scripts/check.sh` is green.
 
-- [ ] 2. `feat(dev-flow): verify before the commit gate`
+- [x] 2. `feat(dev-flow): verify before the commit gate`
+  - Done in 1.1.24. Eval `finish-verifies-before-gate`: `verify` called 0/2 before, 2/2 after; a docs-only finish called
+    neither `verify` nor `commit-gate` (1 run, case not kept). The three new `commit-gate` checks have had no model run.
+    This repo has no saved `verify` recipe on purpose: `npx skills add` could publish `.claude/skills/verify` as a second
+    `verify`. Pending after merge: release v1.1.24, global install of `dev-flow`, `commit-gate` and `kickoff`, rerender
+    `~/.config/kickoff/rules.md`. Next: task 3 on a new branch; `rules.template.md` is exactly at `RULES_MAX_BYTES`, and
+    the `dev-flow` description at its 60-word limit, so any addition there needs a cut.
   - `dev-flow`: `verify` → `commit-gate` → commit → PR → `/review`. One line in kickoff's `rules.template.md`.
   - `commit-gate` step 3, three checks from papercuts: a root process writing to a fixed `/tmp` path, a changed build
     cache config, an allowlist built from runtime data.
