@@ -4,7 +4,7 @@ description: Set up a project for agent work. Writes your profile's rules (chat 
 disable-model-invocation: true
 allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/env-check.sh), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/profile.py *)
 metadata:
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # Kickoff
@@ -183,7 +183,7 @@ is reported. A line the block lacks (the script failed, or it couldn't run) is c
 | Git author | `git-author:` (effective), `git-author-global:` | Report it. No name or email set: ask the user before the first commit |
 | Branch | `branch:`, `on-default-branch:` | On the default branch: first task starts on a new kebab-case feature branch (note) |
 | Docker | `docker:`, `compose:` (each service and its state) | Report; start services only when a test needs them |
-| Test database | `db:` (file, key, host only, `local` / `REMOTE` / `unresolved variable`, `template`) | `REMOTE` in a non-template file the tests use: ⚠ in the report plus a note that tests, migrations and seeds stay blocked until it points at local Docker; offer to switch it to the compose DB service. `unresolved variable`: find which file sets it before calling it local, by name only (`grep -rlE '^(export )?<NAME>='`), then ask the user for the host. Never print or open the value |
+| Test database | `db:` (file, key, host only, `local` / `REMOTE` / `unresolved variable` / `unreadable host`, `template`) | `REMOTE` in a non-template file the tests use: ⚠ in the report plus a note that tests, migrations and seeds stay blocked until it points at local Docker; offer to switch it to the compose DB service. `unresolved variable`: find which file sets it before calling it local, by name only (`grep -rlE '^(export )?<NAME>='`), then ask the user for the host. `unreadable host` (shown as `hidden`): the value isn't a plain host and may hold a password, so treat it as `REMOTE` and ask the user. Never print or open the value |
 | Tracked secrets | `tracked-env:`, `gitignore-env:` | Note it as a security risk; don't untrack or rewrite history without the user's yes |
 | Stack | `node:`, `python:`, `go:` (installed or lockfile versions, `(range)` when only the manifest has one), `compose-images:`, `stack-files:` | Report main frameworks and services with versions, used later for docs research. For an ecosystem the script only lists in `stack-files:`, read its lockfile |
 

@@ -10,7 +10,7 @@ tmo() { # tmo <seconds> <cmd...>: run with a time limit when a timeout tool exis
   elif command -v perl >/dev/null 2>&1; then perl -e 'alarm shift; exec @ARGV' "$@"
   else shift; "$@"; fi
 }
-redact() { sed -E 's#://[^/@ ]*@#://#'; } # drop user:password@ from URLs
+redact() { sed -E 's#://[^ ]*@#://#'; } # drop user:password@ from URLs, up to the last @: a password may hold @ or /
 join() { paste -sd, - | sed 's/,/, /g'; }
 PRUNE=(-name node_modules -o -name .git -o -name vendor -o -name dist -o -name build -o -name .venv -o -name venv
   -o -name .next -o -name target -o -name Pods)
@@ -108,6 +108,17 @@ is_local() {
   for s in $services; do [ "$1" = "$s" ] && return 0; done
   return 1
 }
+# Both print only what can't hold a credential. A value may be user:password@host, a URL with an unknown scheme, or a
+# variable whose default is a full URL.
+safe_host() { # the value when it is a bare host with an optional port, else "hidden"
+  printf '%s\n' "$1" | sed -nE 's/^([A-Za-z0-9_.-]+|\[[0-9A-Fa-f:.]+\]|::1)(:[0-9]{1,5})?[[:space:]]*$/\1/p' | grep . \
+    || echo hidden
+}
+safe_var() { # the variable's name, without its default or the text around it
+  local name
+  name=$(printf '%s\n' "$1" | sed -nE 's/^\$\{([A-Za-z_][A-Za-z0-9_]*).*/\1/p')
+  if [ -n "$name" ]; then echo "\${$name}"; else echo hidden; fi
+}
 dbfiles=$(find . -maxdepth 3 \( "${PRUNE[@]}" \) -prune -o -type f \( -name '.env*' -o -name 'database.yml' \
   -o -name 'knexfile.*' -o -name 'ormconfig.*' -o -name 'drizzle.config.*' -o -name 'prisma.config.*' \
   -o -name 'application*.yml' -o -name 'application*.yaml' -o -name 'application*.properties' \
@@ -125,14 +136,19 @@ while IFS= read -r f; do
     key=$(printf '%s' "$line" \
       | sed -nE 's/^[[:space:]]*(export[[:space:]]+)?["'\'']?([A-Za-z0-9_.-]+)["'\'']?[[:space:]]*[:=].*/\2/p')
     val=$(printf '%s' "$line" | sed -E 's/^[^:=]*[:=][[:space:]]*//; s/,[[:space:]]*$//; s/^["'\'']//; s/["'\'']$//')
-    # Greedy `[^/]*@` skips user:password@ up to the last @ before the path, so no credential reaches the output.
+    # Greedy `[^/]*@` skips user:password@ up to the last @ before the path. safe_host below decides what is printed.
     host=$(printf '%s' "$val" | sed -nE "s#.*$scheme://([^/]*@)?(\[[^]]*\]|[^:/?,;]+).*#\6#p")
+    # An @ after the first slash: a password with an unescaped slash, so what was cut out may be part of it.
+    printf '%s' "$val" | grep -qE '://[^/@]*/.*@' && host='?'
     if [ -z "$host" ]; then
       printf '%s' "$key" | grep -qiE "^$hostkey" || continue
       host=$val
     fi
     case "$host" in '') continue ;; *'${'*|*'$('*|*'{{'*|*'<%'*) verdict="unresolved variable" ;;
-      *) if is_local "$host"; then verdict=local; else verdict=REMOTE; fi ;; esac
+      *) host=$(safe_host "$host")
+        if [ "$host" = hidden ]; then verdict="unreadable host"
+        elif is_local "$host"; then verdict=local; else verdict=REMOTE; fi ;; esac
+    [ "$verdict" = "unresolved variable" ] && host=$(safe_var "$host")
     echo "db: $f ${key:-?} host=$host ($verdict$tag)"
     found=1
   done < <(grep -iE '://|host' "$f" 2>/dev/null | grep -vE '^[[:space:]]*(#|//)')
