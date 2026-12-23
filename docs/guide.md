@@ -75,6 +75,7 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 |---|---|
 | "let's build team invites" | `dev-flow` → plan: risk review, "what if the server dies / scales" check, a plan file for approval |
 | "feature's done, what's next?" | `dev-flow` → review: inefficiency review, `/review`, `/simplify` |
+| "does it really work?" / `/verify` | `verify`: starts the app, uses what changed, tries to break it, and saves how it did that for the next run |
 | "ready to commit" / `/commit-gate` | `/perf` → `/optimize` → `/security-audit` on the diff, one go/no-go report. Never commits |
 | "open a PR" / `/cpr` | `clean` → `pr-update`, ends with the PR link |
 | "merge to master" | `dev-flow` → merge: `/cpr`, then waits for green checks, merges and pulls |

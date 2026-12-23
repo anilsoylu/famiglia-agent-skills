@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.23 — 2026-12-24
+- New skill `verify`: starts the app, uses the changed behaviour and tries to break it, then reports `PASS`, `FAIL` or
+  `NOT VERIFIED` from what it saw, never from tests or code alone. `scripts/verify-scope.py` skips runs with no code
+  change or no change since the last pass. It runs once per finished piece of work, tests only what changed, and stops at
+  about three minutes for a small change and ten for others. The first run saves the project's recipe to
+  `.claude/skills/verify/SKILL.md`. Installed as a personal skill, Claude Code runs it before each commit that changes
+  more than docs or tests.
+
 ## 1.1.22 — 2026-12-23
 - New skill `app-idea-test`: tests a mobile app or game idea before any code (apps on a recurring problem, games on a
   round worth telling someone about), gives a build / change / don't build verdict, and designs one share moment without
