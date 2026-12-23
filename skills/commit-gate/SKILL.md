@@ -56,13 +56,14 @@ named a range or branch, run it again with that as the argument (`... classify-d
 - Use its **guidance mode** as a focused review of this diff. Don't start the full six-phase audit (that's for project end).
 - Check at least: secrets or tokens added, authz on new/changed routes, input validation, injection, unsafe
   deserialization/file paths, new dependencies, CI/workflow permission changes.
-- Three problems this gate has missed before. When the diff contains one, check it by running something, not by reading:
+- Three problems this gate has missed before:
   - A root process (LaunchDaemon, systemd unit, `sudo` helper, container entrypoint) writes to a fixed path under `/tmp`
-    or another world-writable folder: a symlink attack, so a finding. Move it to `/var/log`, `/var/run` or `mktemp`.
-  - Task-runner or build-cache config changed (Turborepo, Nx, a CI cache key): change a file in a dependency
-    and confirm the dependent task's hash changes (`turbo run <task> --dry=json`), then restore the file. A stale green
-    result is a blocker.
-  - Validation uses an allowlist the runtime supplies (`Intl.supportedValuesOf`, installed locales, an OS list): test
+    or another world-writable folder: a symlink attack, so a finding
+    on sight. Move it to `/var/log`, `/var/run` or `mktemp`.
+  - Task-runner or build-cache config changed (Turborepo, Nx, a CI cache key): in a temporary copy
+    of the repo, change a file in a dependency and run a check that the dependent task's hash changes
+    (`turbo run <task> --dry=json`). A stale green result is a blocker.
+  - Validation uses an allowlist the runtime supplies (`Intl.supportedValuesOf`, installed locales, an OS list): run
     real client values against it, aliases included (`Asia/Kolkata`, `UTC`). A valid value it rejects is a finding.
 - A hardcoded credential-looking literal (`sk_live_`, `AKIA`, `ghp_`, a private key) is a blocker until the user confirms
   it's fake. Don't downgrade it on a guess.
