@@ -29,6 +29,14 @@ the project directory and use its output.
   you edited since then.
 - Keep the `fingerprint:` value for step 6.
 
+Three cases where you decide, not the script:
+
+- **More edits are coming.** A commit in the middle of a task waits: write `verify: later, <what is still open>`, and run
+  this skill once on the finished work, before its last commit.
+- **The app never loads the changed files**, such as prose the script couldn't classify: skip, and say why.
+- **The user asked for it by name** and the script says skip: verify the latest change anyway, unless that same code
+  already passed.
+
 ## 2. Say what should be true
 
 From the user's request and the diff, write one to five statements someone could see to be true or false in the running
@@ -43,9 +51,11 @@ same.
 2. `recipe: none`: work it out from `CLAUDE.md`, `AGENTS.md`, the README, `package.json` scripts, the Makefile and
    compose files. Prefer the command the project's own developers use.
 3. Before anything that writes data, check where it writes. The database, cache and storage must be local: `localhost`,
-   `127.0.0.1`, `::1` or a compose service. The `kickoff` skill's env-check script prints the hosts, if it is installed. Don't
-   open env files that hold secrets. Remote or unclear: don't run that part, and say so in the report. The same goes for
-   real payments, emails, push messages and paid APIs.
+   `127.0.0.1`, `::1` or a compose service. A loopback port can still be a tunnel to production: check what listens on
+   it (`lsof -nP -iTCP:<port> -sTCP:LISTEN`) and, when that is `ssh`, what the project's notes or `~/.ssh/config` say
+   about the port. The `kickoff` skill's env-check script prints the hosts, if it is installed. Don't open env files that
+   hold secrets. Remote or unclear: don't run that part, and say so in the report. The same goes for real payments,
+   emails, push messages and paid APIs.
 4. Start it in the background on a free port, and wait for a ready signal (a health route, a log line, an open port) with
    a time limit. Don't use a fixed sleep. Don't stop or restart a server the user already has running.
 
@@ -59,8 +69,16 @@ same.
 
 ## 4. Use the change, then try to break it
 
+Test what changed and the one behaviour next to it, never the whole app. Match the effort to the change:
+
+| Change | Do |
+|---|---|
+| Small: one behaviour, a few lines | The normal case and the one attempt most likely to break it |
+| Medium: a feature or an endpoint | The normal case and three to five attempts |
+| Risky: auth, payments, a migration, data loss | Every attempt below that fits |
+
 1. Do the normal case from start to finish, once per statement of step 2.
-2. Pick the attempts below that fit this change, usually three to five, and run them. Skip the rest without listing them.
+2. Pick the attempts from this list that fit, and run them. Skip the rest without listing them.
    - Empty, missing, huge or oddly formatted input: emoji, quotes, right-to-left text, a negative number, a wrong type.
    - The same action twice, quickly and later; back, refresh or cancel halfway.
    - A record that is gone, belongs to someone else, or was changed by another tab.
@@ -71,7 +89,8 @@ same.
 3. After each attempt, check that the app is still up and the normal case still works. A crash that only shows on the next
    request is the kind of bug tests miss.
 
-Aim for about ten minutes. If the first start takes longer, say what is slow and go on.
+Stop at about three minutes for a small change and ten for any other, not counting the first build. Report what you saw
+by then and put the rest under `not run`; go on only when the user says so.
 
 ## 5. Fix what broke
 
@@ -88,7 +107,8 @@ After two failed fixes of the same problem, stop and report `FAIL` with what you
 2. On `PASS`, run `python3 <this skill's folder>/scripts/verify-scope.py --mark <fingerprint>`, with the fingerprint of
    the code you tested. The next run then skips until code changes.
 3. Save the recipe when the project had none and the app ran, also when step 1's script failed. Write
-   `<project root>/.claude/skills/verify/SKILL.md`, or the same path in the package folder in a monorepo, under 40 lines:
+   `<project root>/.claude/skills/verify/SKILL.md`, or the same path in the package folder in a monorepo, under 40 lines.
+   If that path holds this skill itself, use `verify-<project>` as the folder and the name:
 
    ```markdown
    ---
@@ -120,7 +140,8 @@ also seen: <problems that were there before, or none>
 not run:   <what you couldn't check and why, or none>
 ```
 
-- `PASS`: every statement was observed and no attempt broke the change.
+- `PASS`: every statement was observed and no attempt broke the change. Attempts you ran out of time for are listed under
+  `not run`; a statement you didn't get to makes it `NOT VERIFIED`.
 - `FAIL`: something the change should do doesn't work. Don't commit it.
 - `NOT VERIFIED`: the app didn't start, or the changed part couldn't be reached. Give the command and its error. Never
   call this passed, and never swap in tests or reading the code instead. The user decides whether to commit.
@@ -133,7 +154,7 @@ This skill doesn't commit, push or deploy.
 |---|---|
 | No `VERIFY-SCOPE` block, or it shows the literal `!` line | Run `python3 <this skill's folder>/scripts/verify-scope.py` by hand from the project directory. |
 | The script prints `error:` or there is no `python3` | Take the scope from `git diff` and `git status`, or from the user's words and the files when git doesn't run. Look for `<project root>/.claude/skills/verify/SKILL.md` yourself, skip the mark, and do every other step, the recipe and the report included. |
-| `--mark` prints `not marked` | The code changed after your last check. Run step 1 again and repeat the normal case on the new code. |
+| `--mark` prints `not marked` | The code changed after your last check: run step 1 again and repeat the normal case on the new code. For uncommitted edits inside a submodule, go on without the mark. |
 | The app doesn't build or start | If this change broke it, that is a `FAIL`: fix it. If it also fails without the change, report `NOT VERIFIED` with the error. |
 | A required service is down (Docker, a tunnel, a simulator) | Start it if the project's rules say how. Otherwise ask the user, and report `NOT VERIFIED` until it is up. |
 | The sandbox blocks opening ports | Run the app's real entry point in the closest way that works (requests fed in memory, a Unix socket). Say so under `not run`, with the command that checks it on a real port. |

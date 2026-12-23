@@ -10,6 +10,7 @@ import hashlib, os, re, shutil, subprocess, sys, tempfile
 from pathlib import PurePosixPath
 
 LIST_MAX = 25
+TIMEOUT = 30  # seconds per git command; a skill load must not hang on a huge untracked folder
 MARK_FILE = "famiglia-verified"
 USAGE = "usage: verify-scope.py [--mark <fingerprint>]"
 CI = re.compile(r"^(\.github/workflows/|\.github/actions/|\.circleci/|\.buildkite/|\.gitlab-ci|\.gitlab/|"
@@ -19,12 +20,13 @@ TOOLING = re.compile(r"^(\.gitignore|\.editorconfig|\.(prettier|eslint)ignore|\.
                      r"(prettier|eslint|oxlint)\.config\.[cm]?[jt]s|biome\.jsonc?|\.oxlintrc\.jsonc?)$")
 TEST_DIRS = {"test", "tests", "__tests__", "spec", "e2e", "Tests", "UITests", "__snapshots__", "__Snapshots__"}
 TEST_NAME = re.compile(r"\.(test|spec)\.|^test_.*\.py$|_test\.(go|py)$|^conftest\.py$|\.snap$")
-DOC_EXT = {".md", ".txt", ".rst", ".adoc"}
-DOC_NAMES = {"LICENSE", "LICENCE", "COPYING", "NOTICE", "AUTHORS", "CHANGELOG", "CODEOWNERS"}
-# A doc extension inside these dirs, or with these names, can be app content or build input.
-CONTENT_DIRS = {"app", "pages", "content", "public", "static", "assets", "res", "resources", "Resources",
-                "requirements"}
-DOC_EXT_CODE = re.compile(r"^(requirements|constraints).*\.txt$|^CMakeLists\.txt$")
+DOC_EXT = {".md", ".rst", ".adoc"}
+DOC_DIRS = {"docs", "doc", "documentation", "plans"}
+DOC_NAMES = {"LICENSE", "LICENCE", "COPYING", "NOTICE", "AUTHORS", "CHANGELOG", "CODEOWNERS", "README", "CONTRIBUTING",
+             "AGENTS", "CLAUDE", "SECURITY", "CODE_OF_CONDUCT"}
+# Below these dirs a folder name is a route or a feature, and a text file can be loaded by the app.
+SOURCE_DIRS = {"src", "app", "pages", "routes", "content", "public", "static", "assets", "res", "resources", "Resources"}
+SKILL_SCRIPT = os.path.join("scripts", os.path.basename(__file__))
 
 
 class GitError(Exception):
@@ -32,7 +34,7 @@ class GitError(Exception):
 
 
 def git(*args, env=None, check=True):
-    r = subprocess.run(["git", *args], capture_output=True, env=env)
+    r = subprocess.run(["git", *args], capture_output=True, env=env, timeout=TIMEOUT)
     if check and r.returncode:
         lines = os.fsdecode(r.stderr).strip().splitlines()
         fatal = [l for l in lines if l.startswith(("error:", "fatal:"))] or lines
@@ -48,13 +50,18 @@ def skip_reason(path):
         return "ci"
     if TOOLING_DIRS & set(dirs) or TOOLING.match(name):
         return "tooling"
-    if (TEST_DIRS & set(dirs) or TEST_NAME.search(name)
+    # `src/tests/` holds tests, but `app/test/` and `pages/spec/` are routes.
+    routes = [i for i, d in enumerate(dirs) if d in {"app", "pages", "routes"}]
+    test_dirs = set(dirs[:routes[0]] if routes else dirs) | {d for d in dirs if d.startswith("__")}
+    if (TEST_DIRS & test_dirs or TEST_NAME.search(name)
             or name.endswith("Tests.swift") and any(d.endswith("Tests") for d in dirs)):
         return "tests"
     ext = p.suffix.lower()
-    if (ext in DOC_EXT or not ext and name.split("-")[0] in DOC_NAMES):
-        if not CONTENT_DIRS & set(dirs) and not DOC_EXT_CODE.match(name):
+    if ext in DOC_EXT or not ext:
+        if p.stem.split("-")[0] in DOC_NAMES or ext and not dirs:
             return "docs"
+    if ext in DOC_EXT | {".txt"} and DOC_DIRS & set(dirs) and not SOURCE_DIRS & set(dirs):
+        return "docs"
     return None
 
 
@@ -68,7 +75,7 @@ def enter_repo():
         if r.returncode:  # e.g. a sandbox that blocks the git binary
             first = (r.stderr or r.stdout).strip().splitlines()[:1]
             raise GitError(f"git is not runnable here ({first[0][:100] if first else f'exit {r.returncode}'})")
-        raise GitError("not a git repo; nothing to verify")
+        raise GitError("not a git repo, or git refuses to read it")
     top = top.rstrip("\n")
     os.chdir(top)
     return top
@@ -89,7 +96,7 @@ def snapshot(tmp):
     alternates = [git_path("objects"), os.environ.get("GIT_ALTERNATE_OBJECT_DIRECTORIES")]
     env = dict(os.environ, GIT_INDEX_FILE=index, GIT_OBJECT_DIRECTORY=objects,
                GIT_ALTERNATE_OBJECT_DIRECTORIES=os.pathsep.join(a for a in alternates if a))
-    git("add", "-A", env=env)
+    git("-c", "core.compression=0", "add", "-A", env=env)
     return env
 
 
@@ -105,6 +112,18 @@ def fingerprint(env):
     return digest.hexdigest()[:16]
 
 
+def dirty_submodules(env):
+    """Submodules and nested repos with uncommitted edits, which the parent's index can't show."""
+    dirty = []
+    for entry in git("ls-files", "-s", "-z", env=env)[1].split("\0"):
+        if entry.startswith("160000 "):
+            path = entry.split("\t", 1)[1]
+            if (skip_reason(path) is None and os.path.exists(os.path.join(path, ".git"))
+                    and git("-C", path, "status", "--porcelain", "--ignore-submodules=none")[1]):
+                dirty.append(path)
+    return dirty
+
+
 def ref_exists(ref):
     return git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}", check=False)[0] == 0
 
@@ -113,23 +132,21 @@ def base_commit():
     """(revision to diff against or None, text for the `base:` line)."""
     if not ref_exists("HEAD"):
         return None, "none"
-    default = None
     rc, out = git("symbolic-ref", "-q", "refs/remotes/origin/HEAD", check=False)
-    if rc == 0 and ref_exists(out.strip()):
-        default = out.strip()[len("refs/remotes/"):]
-        branch = default.split("/", 1)[1]
-    else:
-        for name in ("main", "master"):
-            if ref_exists(f"refs/heads/{name}"):
-                default = branch = name
-                break
-    current = git("symbolic-ref", "-q", "--short", "HEAD", check=False)[1].strip()
-    if default and current != branch:
-        rc, out = git("merge-base", "HEAD", default, check=False)
-        if rc == 0:
-            sha = out.strip()
-            return sha, f"{sha[:12]} (merge-base of HEAD and {default})"
-    return "HEAD", "HEAD"
+    refs = [out.strip()] if rc == 0 else []
+    refs += ["refs/remotes/origin/main", "refs/remotes/origin/master", "refs/heads/main", "refs/heads/master"]
+    ref = next((r for r in refs if ref_exists(r)), None)
+    if not ref:
+        return "HEAD", "HEAD (default branch unknown)"
+    default = ref.split("/", 2)[2]
+    branch = default.split("/", 1)[1] if ref.startswith("refs/remotes/") else default
+    if git("symbolic-ref", "-q", "--short", "HEAD", check=False)[1].strip() == branch:
+        return "HEAD", "HEAD"
+    rc, out = git("merge-base", "HEAD", ref, check=False)
+    if rc:
+        return "HEAD", f"HEAD (no common commit with {default})"
+    sha = out.strip()
+    return sha, f"{sha[:12]} (merge-base of HEAD and {default})"
 
 
 def changes(env, base):
@@ -153,22 +170,23 @@ def changes(env, base):
     return code, skipped
 
 
+def is_recipe(folder):
+    """A SKILL.md that isn't an installed copy of this skill itself."""
+    return os.path.isfile(f"{folder}/SKILL.md") and not os.path.exists(os.path.join(folder, SKILL_SCRIPT))
+
+
 def recipes(code):
     found = []
     root_skills = ".claude/skills"
     names = ["verify"]
     if os.path.isdir(root_skills):
         names += sorted(n for n in os.listdir(root_skills) if n.startswith("verify-"))
-    for name in names:
-        path = f"{root_skills}/{name}/SKILL.md"
-        if os.path.isfile(path):
-            found.append(path)
-            break
+    first = next((n for n in names if is_recipe(f"{root_skills}/{n}")), None)
+    if first:
+        found.append(f"{root_skills}/{first}/SKILL.md")
     packages = {str(d) for _, f in code for d in PurePosixPath(f).parents if str(d) != "."}
-    for pkg in sorted(packages):
-        path = f"{pkg}/{root_skills}/verify/SKILL.md"
-        if os.path.isfile(path):
-            found.append(path)
+    found += [f"{pkg}/{root_skills}/verify/SKILL.md" for pkg in sorted(packages)
+              if is_recipe(f"{pkg}/{root_skills}/verify")]
     return found
 
 
@@ -187,6 +205,8 @@ def report():
         current = fingerprint(env)
         base, base_text = base_commit()
         code, skipped = changes(env, base)
+        dirty = dirty_submodules(env)
+    code = [(st, f) for st, f in code if f not in dirty] + [("M", f"{f} (uncommitted edits inside)") for f in dirty]
     mark = stored_mark()
     verified = "this tree" if mark == current else "older tree" if mark else "never"
     changed = ", ".join(f"{s} {p}" for s, p in code[:LIST_MAX]).replace("\n", "?") or "none"
@@ -199,10 +219,12 @@ def report():
     print(f"changed: {changed}")
     print("skipped: " + (", ".join(f"{k} {v}" for k, v in sorted(skipped.items())) or "none"))
     print("recipe: " + (", ".join(recipes(code)) or "none"))
-    if not code:
-        print("result: skip (no code change)")
-    elif verified == "this tree":
-        print("result: skip (already verified)")
+    if verified == "this tree" and not dirty:
+        print("result: skip (already verified)" if code or base_text.startswith("HEAD (") else
+              "result: skip (no code change)")
+    elif not code:
+        print("result: run (base unknown, find the change in git log)" if base_text.startswith("HEAD (") else
+              "result: skip (no code change)")
     else:
         print("result: run")
 
@@ -210,7 +232,11 @@ def report():
 def mark(expected):
     enter_repo()
     with tempfile.TemporaryDirectory() as tmp:
-        current = fingerprint(snapshot(tmp))
+        env = snapshot(tmp)
+        current, dirty = fingerprint(env), dirty_submodules(env)
+    if dirty:
+        print(f"not marked: uncommitted edits inside {', '.join(dirty)}")
+        return 1
     if current != expected:
         print("not marked: the code changed since that scope; verify again")
         return 1
@@ -231,6 +257,9 @@ def main(args):
         if args:
             return mark(args[1])
         report()
+    except subprocess.TimeoutExpired:
+        print(f"error: git took over {TIMEOUT} s; is a large folder missing from .gitignore?")
+        return 1 if args else 0
     except Exception as e:  # never fail a skill load
         print(f"error: {e}" if isinstance(e, GitError) else f"error: {type(e).__name__}: {e}")
         return 1 if args else 0

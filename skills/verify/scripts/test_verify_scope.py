@@ -4,6 +4,7 @@
 Usage: python3 test_verify_scope.py
 """
 import os, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("verify-scope.py")
@@ -111,7 +112,7 @@ def test_flow(tmp):
 
 def test_skips(tmp):
     groups = {
-        "docs": ["README.md", "docs/a.rst", "notes.txt", "LICENSE", "LICENSE-MIT"],
+        "docs": ["README.md", "docs/a.rst", "docs/deep/b.txt", "NOTES.md", "pkg/README.md", "LICENSE", "LICENSE-MIT"],
         "tests": ["tests/a.js", "src/__tests__/b.js", "src/c.test.ts", "src/d.spec.js", "test_e.py", "f_test.go",
                   "conftest.py", "e2e/g.ts", "AppUITests/UITests/H.swift", "AppTests/ModelTests.swift"],
         "ci": [".github/workflows/ci.yml", ".gitlab-ci.yml"],
@@ -128,7 +129,8 @@ def test_skips(tmp):
 
     paths = ["a.mdx", "content/post.md", "public/robots.txt", "requirements.txt", "CMakeLists.txt", "i18n/tr.json",
              "package.json", "pnpm-lock.yaml", "Dockerfile", ".env.example", "logo.png", "style.css", "thing.weird",
-             "license.ts", "LICENSE.js", ".github/dependabot.yml"]
+             "license.ts", "LICENSE.js", ".github/dependabot.yml", "proxies.txt", "src/prompts/system.md",
+             "src/templates/welcome.txt", "src/docs/help.md", "app/test/page.tsx", "web/pages/spec/index.js"]
     root = repo(tmp, "conservative")
     for path in paths:
         write(root, path)
@@ -208,12 +210,19 @@ def test_bases(tmp):
 
     root = repo(tmp, "no-default", branch="dev")
     git(root, "branch", "-qD", "main")
-    check("no default branch compares with HEAD", scope(root)["base"] == "HEAD")
+    s = scope(root)
+    check("unknown default branch never claims there is no change", s["base"].startswith("HEAD (")
+          and s["changed"] == "none" and s["result"].startswith("run"))
+    run(root, "--mark", s["fingerprint"])
+    check("unknown default branch skips once marked", scope(root)["result"] == "skip (already verified)")
+    git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+    check("origin/main is found without origin/HEAD", "origin/main" in scope(root)["base"])
 
     root = repo(tmp, "orphan")
     git(root, "checkout", "-q", "--orphan", "lonely")
     commit(root, "unrelated")
-    check("no merge-base compares with HEAD", scope(root)["base"] == "HEAD")
+    s = scope(root)
+    check("no merge-base compares with HEAD", s["base"].startswith("HEAD (") and s["result"].startswith("run"))
 
     root = Path(tmp) / "empty"
     root.mkdir()
@@ -248,6 +257,29 @@ def test_recipes(tmp):
           == ".claude/skills/verify/SKILL.md, apps/web/.claude/skills/verify/SKILL.md")
 
 
+def test_own_copy_is_no_recipe(tmp):
+    root = repo(tmp, "own")
+    write(root, ".claude/skills/verify/SKILL.md")
+    write(root, ".claude/skills/verify/scripts/verify-scope.py")
+    check("an installed copy of this skill is not a recipe", scope(root)["recipe"] == "none")
+    write(root, ".claude/skills/verify-app/SKILL.md")
+    check("a project recipe next to it is found", scope(root)["recipe"] == ".claude/skills/verify-app/SKILL.md")
+
+
+def test_submodule(tmp):
+    lib, root = repo(tmp, "lib", branch="main"), repo(tmp, "super")
+    git(root, "-c", "protocol.file.allow=always", "submodule", "add", "-q", str(lib), "libs/core")
+    commit(root)
+    fp = scope(root)["fingerprint"]
+    check("clean submodule can be marked", run(root, "--mark", fp)[0] == 0
+          and scope(root)["result"] == "skip (already verified)")
+    write(root, "libs/core/src/app.js", "edited\n")
+    s = scope(root)
+    check("edit inside a submodule says run", s["result"] == "run" and "libs/core" in s["changed"])
+    code, out = run(root, "--mark", s["fingerprint"])
+    check("a dirty submodule can't be marked", code == 1 and "libs/core" in out)
+
+
 def test_worktree(tmp):
     root = repo(tmp, "main-tree")
     linked = Path(tmp) / "linked"
@@ -262,13 +294,18 @@ def test_worktree(tmp):
           and scope(root)["verified"] == "this tree")
 
 
+def attempt(test):
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            test(tmp)
+        except Exception as e:
+            check(f"{test.__name__} raised {type(e).__name__}: {e}", False)
+
+
 def main():
-    for test in (test_flow, test_skips, test_files, test_index_untouched, test_bases, test_recipes, test_worktree):
-        with tempfile.TemporaryDirectory() as tmp:
-            try:
-                test(tmp)
-            except Exception as e:
-                check(f"{test.__name__} raised {type(e).__name__}: {e}", False)
+    tests = [f for name, f in globals().items() if name.startswith("test_")]
+    with ThreadPoolExecutor(4) as pool:  # each test has its own temp dir
+        list(pool.map(attempt, tests))
     failed = 0
     for name, ok in RESULTS:
         failed += not ok

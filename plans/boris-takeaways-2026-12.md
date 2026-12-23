@@ -29,7 +29,7 @@ Measured on 2026-12-24:
 ## Tasks
 
 - [x] 1. `feat(verify): new skill that runs the change and tries to break it`
-  - Done in 1.1.23: `skills/verify` with `scripts/verify-scope.py` (40 checks). Walked by hand in a sample API with a
+  - Done in 1.1.23: `skills/verify` with `scripts/verify-scope.py` (47 checks). Walked by hand in a sample API with a
     real port and git: crash caught, stale mark refused, skip after the commit. The eval case was dropped: Opus 5.6
     finds the bug without the skill too, and the eval sandbox blocks git and ports. In that run the skill saved no
     recipe; the text was tightened after it and no model run has confirmed that yet, so watch the first real use.
