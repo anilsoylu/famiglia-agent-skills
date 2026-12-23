@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.24 — 2026-12-24
+- dev-flow: `/verify` now runs before `/commit-gate`, in the commit stage and when a unit is finished. Diffs of docs,
+  tests, CI or lint config alone skip it. `FAIL` is fixed first; `NOT VERIFIED` goes to the user. If the gate or a review
+  fix changes code, `/verify` rechecks only those edits.
+- commit-gate: the security step now checks three problems it missed in past sessions, by running something: a root
+  process writing to a fixed path under `/tmp`, a changed build-cache config that can replay a stale green result, and
+  validation against an allowlist the runtime supplies.
+- kickoff: the rules template names `/verify` in the finishing step. Rerun `/kickoff` to update your rules file.
+
 ## 1.1.23 — 2026-12-24
 - New skill `verify`: starts the app, uses the changed behaviour and tries to break it, then reports `PASS`, `FAIL` or
   `NOT VERIFIED` from what it saw, never from tests or code alone. `scripts/verify-scope.py` skips runs with no code

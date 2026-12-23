@@ -1,20 +1,21 @@
 ---
 name: dev-flow
 description: >-
-  Stage-aware delivery flow for a feature or project: plan with guardian risk review, build, review, commit
-  gate, merge through /cpr, and the production-readiness audit at the end. For "the usual flow", "what's next", "the
-  feature is done", "is it production ready", "what if the server dies / how does it scale". A single narrow ask
-  goes to its own skill.
+  Stage-aware delivery flow for a feature or project: plan with guardian risk review, build, review, verify,
+  commit gate, merge through /cpr, and production-readiness audit at the end. For "the usual flow", "what's next",
+  "the feature is done", "is it production ready", "what if the server dies / how does it scale". A single narrow
+  ask goes to its own skill.
 allowed-tools: Bash(bash ${CLAUDE_SKILL_DIR}/scripts/detect-stage.sh)
 metadata:
-  version: 0.5.0
+  version: 0.6.0
 ---
 
 # Dev flow
 
 The user's engineering workflow, one stage at a time. Each stage has its own prompts (in `references/`) and its own
 skills. The point is that the right check runs at the right moment: risk thinking before code is written, an
-inefficiency review right after, the commit gate before every commit, `/cpr` into the default branch, and the full audit at the end.
+inefficiency review right after, `/verify` and then the commit gate before a commit, `/cpr` into the default branch, and
+the full audit at the end.
 Running the full audit on every commit wastes hours. Skipping the gate lets problems pile up.
 
 ## 1. Find the stage
@@ -55,7 +56,7 @@ Short version:
 | plan | `references/guardian/core.md` working procedure · the guardian sections for the touched areas · `backend-patterns.md` if it matches · the short "server dies / scale" check from `review-questions.md` · Plan mode for non-trivial work |
 | build | repo conventions · UI work → `/ui-flow` (Emil Kowalski's design flows) · React/Next → `vercel-react-best-practices` · client data fetching → `frontend-data.md` · tests and bug fixes → `testing.md` · proportionate guardian review of what's touched |
 | review | `review-questions.md` → "After implementing" · `/review` · `/simplify` |
-| commit | `/commit-gate` (perf → optimize → security-audit on the diff) |
+| commit | `/verify` (run the app, try to break the change) unless only docs, tests or CI changed · `/commit-gate` (perf → optimize → security-audit on the diff) |
 | merge | `/cpr` (clean → PR), then merge and pull when asked |
 | end | `references/audit/` full production-readiness audit · full "server dies / scale" from `review-questions.md` · `/security-audit` guidance mode (full mode only on the user's yes) |
 
@@ -68,6 +69,7 @@ Every hand-off has a fallback, so the flow still works when someone installs onl
 
 | Skill | Fallback |
 |---|---|
+| `/verify` | start the app, use the changed behaviour once, then try the one input or action most likely to break it. Report what you saw; a passing test doesn't count |
 | `/commit-gate` | run its three steps yourself: `perf-checklist.md`, then an exact-parity rewrite of any measured hot spot, then guardian A + E on the diff |
 | `/review` | read the diff for bugs, against repo conventions (CLAUDE.md, lint config) and against the task/issue. Blocking findings first |
 | `/simplify` | look at the diff again for reuse, dead code and needless abstraction |
@@ -81,14 +83,17 @@ Every hand-off has a fallback, so the flow still works when someone installs onl
 When the user wants a finished unit shipped end to end, run these in order without asking between steps. Stop only on
 a blocker.
 
-1. **Gate**: `/commit-gate` (in a `worker` subagent when the project routes it there), only when the diff has runtime
-   code, scripts, or CI, env, lockfile or config files. A `BLOCKED` result is fixed before anything is committed.
-2. **Commit** with the project's git identity and an English Conventional Commit message.
-3. **PR**: brief the `writer` agent with the facts (what changed and why, measured numbers, test commands and
+1. **Verify**: `/verify`, only when the diff changes what the app does; docs, tests, CI or lint config alone go straight
+   to step 2. `FAIL`: fix it and verify again. `NOT VERIFIED` is a blocker: show the user the error and let them decide.
+2. **Gate**: `/commit-gate` (in a `worker` subagent when the project routes it there), only when the diff has runtime
+   code, scripts, or CI, env, lockfile or config files. A `BLOCKED` result is fixed before anything is committed. If the
+   gate or its fixes changed code, run `/verify` once more; it only rechecks those edits.
+3. **Commit** with the project's git identity and an English Conventional Commit message.
+4. **PR**: brief the `writer` agent with the facts (what changed and why, measured numbers, test commands and
    results), then run `/cpr` (clean, then open or refresh the PR) with its title and body instead of drafting new
    ones. Without a `writer` agent, the title and body pass `/no-tropes`. Review summaries posted to the PR go through
    `writer` the same way.
-4. **Lead review**, only when code or scripts changed: run `/review` on the PR branch directly, with no wrapper
+5. **Lead review**, only when code or scripts changed: run `/review` on the PR branch directly, with no wrapper
    agent. It picks the tier with its review-tier.mjs, reviews exactly `git diff <merge-base>...HEAD`, and spawns the
    `reviewer` agent once, on that agent's own model. `none` or `medium` ends it with no reviewer; that is a normal
    result. Skip this step when `/review` already ran on this branch in the review stage and the only commits since are
@@ -96,12 +101,13 @@ a blocker.
    picks its own scope and its subagents run on the session's default subagent model. No `review` skill: use the
    `/review` fallback in section 3.
    - `[NOTE]` findings: under `## Found while working` in the PR body, then merge.
-   - `[ADOPT]` findings: post them as one PR comment (`gh pr comment`), fix them, push, and rerun the verifier. A
-     green run closes them; nothing re-reviews the fix (a fresh review of the same tree always finds something new).
+   - `[ADOPT]` findings: post them as one PR comment (`gh pr comment`), fix them, run `/verify` on the fix, push,
+     and rerun the repo's own checks. A green run closes them; nothing re-reviews the fix (a fresh review of the same
+     tree always finds something new).
      Findings the fix can't close go to the user.
    - Log each fixed finding as a papercut too, with `--ref` set to the skill that should have caught it
      (`commit-gate`, `dev-flow` or `review`).
-5. **Merge**: a repo with a local CI script (`ci:local` in package.json, or `scripts/ci-local.*`) is gated by it, not
+6. **Merge**: a repo with a local CI script (`ci:local` in package.json, or `scripts/ci-local.*`) is gated by it, not
    by GitHub Actions: after the push, run it with `--status` in a background shell and wait for its exit. Otherwise,
    with GitHub CI, wait with `gh pr checks --watch` in the background (or `/steward`). Never poll in the main thread;
    no CI means no wait. Green CI and a clear review: `gh pr merge --squash --delete-branch`, then pull the default
