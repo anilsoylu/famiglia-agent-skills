@@ -56,7 +56,12 @@ Measured on 2026-12-24:
   - Done when: a dev-flow finish on a code diff runs `verify` first, a docs-only diff doesn't, `scripts/check.sh` is
     green.
 
-- [ ] 3. `feat(dev-flow): measurable goals and project principles`
+- [x] 3. `feat(dev-flow): measurable goals and project principles`
+  - Done in 1.1.25. Eval `plan-gives-plan-path`, new grader for `Done when:` lines: 0/3 before, 3/3 after, no other grader
+    dropped. No model run has read a project's `docs/product.md`, `docs/design.md` or `docs/security.md` yet, and
+    kickoff's threat-model question is untried; only its `env-check.sh` line has tests. The user's global `CLAUDE.md` has
+    the `Done when:` rule. Pending after merge: release v1.1.25, global install of `dev-flow`, `commit-gate`, `review` and
+    `kickoff`, copy `reviewer.md` to `~/.claude/agents/`. This was the plan's last task.
   - `dev-flow` plan stage and the user's global `CLAUDE.md`: every plan task gets a measurable `Done when:` line.
   - `dev-flow`, `commit-gate` and `reviewer` read `docs/product.md`, `docs/design.md` and `docs/security.md` when they
     exist.
