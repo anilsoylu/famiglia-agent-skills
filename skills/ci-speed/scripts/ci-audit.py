@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""Audit GitHub Actions run times: waiting, setup and running per job, at p50 and p95.
+"""Audit GitHub Actions: where the last 30 days went, and what each job of one event spends its time on.
 
-Pulls the last N completed runs through `gh api` and prints a markdown report:
-- per job: waiting (job created until a runner starts it; this includes waiting on `needs` jobs), setup (checkout, toolchain, cache, install, post steps),
-  running (everything else), and total, each at p50 and p95;
-- PR result time: first run created to last job completed, per head commit, at p50 and p95;
-- CI minutes per month, scaled from the audit window (each job rounded up to a whole minute, as GitHub bills).
+Reads the runs through `gh api` and prints a markdown report in two parts:
+- Last 30 days: the 15 biggest workflow and event pairs, each with its number of runs, run time, runner hours, elapsed
+  hours, billed minutes per runner label and cost. Runs are counted, not stretched from a short window. Hours and
+  minutes are that count times the average of the newest runs, so they are estimates.
+- One event in detail (default: pull_request), from the last N completed runs. Per job: waiting (job created until a
+  runner starts it; this includes waiting on `needs` jobs), setup (checkout, toolchain, cache, install, post steps),
+  running (everything else) and total. Plus the result time: first run created to last job completed, per commit
+  for PRs and pushes, and per run for other events.
 
-Usage: python3 ci-audit.py [--repo owner/name] [--runs 150] [--event pull_request] [--workflow ci.yml] [--json]
+Cancelled runs count as cost. They don't count in run and result times, where they would look like fast runs.
+
+Usage: python3 ci-audit.py [--repo owner/name] [--runs 150] [--event pull_request] [--workflow ci.yml]
+                           [--rate LABEL=USD_PER_MINUTE ...] [--json]
 """
-import argparse, json, math, re, subprocess, sys
+import argparse, functools, json, math, re, subprocess, sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 SETUP = (r"^(set up job|complete job|post |initialize containers|stop containers|checkout|run actions/checkout"
          r"|set ?up |run actions/setup-|run .*/setup-|cache|restore|run actions/cache|install|run (bun|npm|pnpm|yarn)"
          r" (install|ci)|download artifact)")
+DAYS = 30
+SAMPLE = 30         # runs per workflow and event whose jobs are read for the 30-day estimate
+TOP = 15            # workflow and event pairs that are counted and read in full, the biggest users of run time
+SPLIT_AT = 2000     # GitHub's run count stops at a limit (2500 in December 2026): split the period before it
+NO_RESULT = {"cancelled", "skipped", "action_required", "stale"}
 
 
 def gh(path: str):
@@ -48,8 +59,12 @@ def fmt(value):
     return f"{value:.0f}s" if value < 120 else f"{value / 60:.1f}m"
 
 
+def runs_path(repo, workflow):
+    return f"repos/{repo}/actions/workflows/{workflow}/runs" if workflow else f"repos/{repo}/actions/runs"
+
+
 def runs(repo, n, event, workflow):
-    base = f"repos/{repo}/actions/workflows/{workflow}/runs" if workflow else f"repos/{repo}/actions/runs"
+    base = runs_path(repo, workflow)
     found, page = [], 1
     while len(found) < n:
         batch = gh(f"{base}?status=completed&per_page=100&page={page}" + (f"&event={event}" if event else ""))
@@ -60,8 +75,133 @@ def runs(repo, n, event, workflow):
     return found[:n]
 
 
+@functools.lru_cache(maxsize=None)
 def jobs(repo, run_id):
     return gh(f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100").get("jobs", [])
+
+
+def result_key(run):
+    """What one result time covers: all runs of a commit on a PR or push, otherwise one run (a schedule can run on the
+    same commit for days)."""
+    return (run["event"], run["head_sha"]) if run["event"] in ("pull_request", "push") else run["id"]
+
+
+def billed(job):
+    """Whole minutes, as GitHub bills them; 0 for a job that never ran."""
+    total = secs(job.get("started_at"), job.get("completed_at"))
+    return math.ceil(total / 60) if total and total > 0 and job.get("conclusion") != "skipped" else 0
+
+
+def count_runs(repo, groups, pool):
+    """Completed runs in the last 30 days for each (workflow id, event), splitting any period too big to be counted."""
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    counts, todo = defaultdict(int), [(g, now - timedelta(days=DAYS) + timedelta(seconds=1), now) for g in groups]
+
+    def count(item):
+        (workflow, event), lo, hi = item
+        return gh(f"{runs_path(repo, workflow)}?status=completed&event={event}&per_page=1"
+                  f"&created={lo:%Y-%m-%dT%H:%M:%SZ}..{hi:%Y-%m-%dT%H:%M:%SZ}")["total_count"]
+
+    while todo:
+        split = []
+        for item, n in zip(todo, pool.map(count, todo)):
+            group, lo, hi = item
+            if n >= SPLIT_AT and hi - lo > timedelta(minutes=10):
+                # The month goes into parts of under a day, so that few need a second, smaller split.
+                parts = 40 if hi - lo > timedelta(days=10) else 8
+                step = timedelta(seconds=math.ceil(((hi - lo).total_seconds() + 1) / parts))
+                split += [(group, lo + i * step, min(hi, lo + (i + 1) * step - timedelta(seconds=1)))
+                          for i in range(parts)]
+            else:
+                counts[group] += n
+        todo = split
+    return counts
+
+
+def last_30_days(repo, workflow, rates, pool):
+    """The TOP workflow and event pairs, biggest user of runner time first, plus how many pairs were left out."""
+    if workflow:
+        flows = [gh(f"repos/{repo}/actions/workflows/{workflow}")]
+    else:
+        flows, page = [], 1
+        while batch := gh(f"repos/{repo}/actions/workflows?per_page=100&page={page}")["workflows"]:
+            flows, page = flows + batch, page + 1
+    now = datetime.now(timezone.utc)
+    since = now - timedelta(days=DAYS)
+    groups, names = defaultdict(list), {f["id"]: f["name"] for f in flows}
+    for flow, found in zip(flows, pool.map(lambda f: runs(repo, 100, "", f["id"]), flows)):
+        for run in found:
+            if ts(run["created_at"]) >= since:
+                groups[flow["id"], run["event"]].append(run)
+    times = {group: [secs(r.get("run_started_at") or r["created_at"], r["updated_at"]) for r in found
+                     if r["conclusion"] not in NO_RESULT] for group, found in groups.items()}
+    # Counting is slow in a busy repo: rank by run time per second since the oldest listed run, then count the top.
+    ranked = sorted(groups, key=lambda group: -sum(times[group])
+                    / max((now - min(ts(r["created_at"]) for r in groups[group])).total_seconds(), 1))
+    groups = {group: groups[group] for group in ranked[:TOP]}
+    counts = count_runs(repo, groups, pool)
+    sampled = [(group, run) for group, found in groups.items() for run in found[:SAMPLE]
+               if run["conclusion"] != "skipped"]
+    job_lists = defaultdict(list)
+    for (group, _), job_list in zip(sampled, pool.map(lambda item: jobs(repo, item[1]["id"]), sampled)):
+        job_lists[group].append(job_list)
+
+    result = []
+    for group, found in groups.items():
+        scale = counts[group] / len(found[:SAMPLE])
+        minutes, busy = defaultdict(float), 0
+        for job in (job for job_list in job_lists[group] for job in job_list if billed(job)):
+            minutes[",".join(job.get("labels") or []) or "unknown"] += billed(job) * scale
+            busy += secs(job["started_at"], job["completed_at"]) * scale
+        no_rate = sorted(set(minutes) - set(rates))
+        result.append({
+            "workflow": names[group[0]], "event": group[1], "runs": counts[group], "sampled": len(found[:SAMPLE]),
+            "run_p50_s": pct(times[group], 50), "run_p95_s": pct(times[group], 95), "runner_hours": busy / 3600,
+            "elapsed_hours": sum(times[group]) / len(found) * counts[group] / 3600,
+            "minutes_by_runner": dict(minutes), "no_rate": no_rate,
+            "cost_usd": None if no_rate else sum(m * rates[label] for label, m in minutes.items())})
+    return sorted(result, key=lambda f: -f["runner_hours"]), len(ranked[TOP:])
+
+
+def by_size(minutes):
+    return ", ".join(f"{label}: {m:.0f}" for label, m in sorted(minutes.items(), key=lambda x: -x[1]))
+
+
+def print_30_days(flows, rest, rates):
+    print(f"## Last {DAYS} days\n")
+    print("| workflow | event | runs | run time p50/p95 | runner hours (est.) | elapsed hours (est.) "
+          "| billed minutes by runner (est.) | cost (est.) |")
+    print("|---|---|---|---|---|---|---|---|")
+    by_label = defaultdict(float)
+    for f in flows:
+        if not f["runner_hours"]:
+            continue
+        for label, minutes in f["minutes_by_runner"].items():
+            by_label[label] += minutes
+        labels = by_size(f["minutes_by_runner"])
+        cost = "no rate" if f["cost_usd"] is None else f"${f['cost_usd']:.2f}"
+        print(f"| {f['workflow']} | {f['event']} | {f['runs']} | {fmt(f['run_p50_s'])} / {fmt(f['run_p95_s'])} "
+              f"| {f['runner_hours']:.1f} | {f['elapsed_hours']:.1f} | {labels} | {cost} |")
+    if rest:
+        print(f"\n{rest} smaller workflow and event pairs are left out, so totals are too low.")
+    print(f"\nEstimates: counted runs × the average of up to {SAMPLE} newest runs of that workflow and event. An event"
+          " that is missing from a workflow's newest 100 runs is not listed, and earlier attempts of a re-run"
+          " and jobs past the first 100 of a run are not counted.")
+    print("Elapsed hours are run time summed over all runs: how long people wait for results. Runner hours are what you"
+          " pay for. Running jobs in parallel lowers the first and can raise the second.")
+    print("Minutes by runner: " + by_size(by_label))
+    missing = sorted(set(by_label) - set(rates))
+    if missing:
+        print("No cost for: " + "; ".join(missing) + ". Pass --rate 'LABEL=USD_PER_MINUTE' from the vendor's current"
+              " pricing page. Standard GitHub runners are free on public repos (rate 0).")
+    print()
+
+
+def rate(value):
+    label, _, usd = value.rpartition("=")
+    if not label:
+        raise argparse.ArgumentTypeError("use LABEL=USD_PER_MINUTE")
+    return label, float(usd)
 
 
 def main():
@@ -71,28 +211,34 @@ def main():
     ap.add_argument("--event", default="pull_request", help="run event filter; '' for all events")
     ap.add_argument("--workflow", help="workflow file name or id, e.g. ci.yml")
     ap.add_argument("--setup-pattern", default=SETUP, help="regex (case-insensitive) for setup step names")
-    ap.add_argument("--json", action="store_true", help="print raw per-job numbers as JSON")
+    ap.add_argument("--rate", type=rate, action="append", default=[], metavar="LABEL=USD",
+                    help="price per minute of a runner label, from the vendor's current pricing page; repeatable")
+    ap.add_argument("--json", action="store_true", help="print the 30-day list and the raw per-job numbers as JSON")
     args = ap.parse_args()
 
     repo = args.repo or subprocess.run(["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"],
                                        capture_output=True, text=True).stdout.strip()
     if not repo:
-        sys.exit("No repo: pass --repo owner/name, or run inside a clone with a GitHub remote and `gh auth login` done.")
+        sys.exit("No repo: pass --repo owner/name, or run inside a clone with a GitHub remote after `gh auth login`.")
     setup_re = re.compile(args.setup_pattern, re.I)
 
-    run_list = runs(repo, args.runs, args.event, args.workflow)
-    if not run_list:
-        sys.exit(f"No completed runs for {repo} (event={args.event or 'any'}). There is no history to audit.")
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(12) as pool:
+        flows, rest = last_30_days(repo, args.workflow, dict(args.rate), pool)
+        run_list = runs(repo, args.runs, args.event, args.workflow)
         job_lists = list(pool.map(lambda r: jobs(repo, r["id"]), run_list))
+    if not flows and not run_list:
+        sys.exit(f"No completed runs for {repo}. There is no history to audit.")
 
     per_job = defaultdict(lambda: defaultdict(list))
-    commits = defaultdict(lambda: [None, None])
-    billed = 0
+    spans = defaultdict(lambda: [None, None])
+    superseded = set()
     for run, job_list in zip(run_list, job_lists):
+        result = result_key(run)
+        if run["conclusion"] == "cancelled":
+            superseded.add(result)
         for job in job_list:
             total = secs(job.get("started_at"), job.get("completed_at"))
-            if not total or total <= 0 or job.get("conclusion") == "skipped":
+            if not total or total <= 0 or job.get("conclusion") in ("skipped", "cancelled"):
                 continue
             setup = sum(secs(s.get("started_at"), s.get("completed_at")) or 0
                         for s in job.get("steps", []) if setup_re.search(s["name"]))
@@ -102,24 +248,30 @@ def main():
             numbers["setup"].append(min(setup, total))
             numbers["running"].append(max(0.0, total - setup))
             numbers["total"].append(numbers["waiting"][-1] + total)
-            billed += math.ceil(total / 60)
-            first, last = commits[run["head_sha"]]
-            commits[run["head_sha"]] = [min(filter(None, [first, ts(run["created_at"])])),
-                                        max(filter(None, [last, ts(job["completed_at"])]))]
+            first, last = spans[result]
+            spans[result] = [min(filter(None, [first, ts(run["created_at"])])),
+                             max(filter(None, [last, ts(job["completed_at"])]))]
 
     if args.json:
-        print(json.dumps({k: dict(v) for k, v in per_job.items()}, indent=2))
+        numbers = {name: dict(n) for name, n in per_job.items()}
+        print(json.dumps({"last_30_days": flows, "left_out": rest, "jobs": numbers}, indent=2))
         return
 
-    created = [ts(r["created_at"]) for r in run_list]
-    days = max((max(created) - min(created)).total_seconds() / 86400, 1)
-    results = [(last - first).total_seconds() for first, last in commits.values() if first and last]
-
     print(f"# CI audit: {repo}\n")
+    print_30_days(flows, rest, dict(args.rate))
+    print(f"## Jobs for event {args.event or 'any'}\n")
+    if not per_job:
+        print("No completed runs with jobs for this event. Pass --event push, or --event '' for all events.")
+        return
+    created = [ts(r["created_at"]) for r in run_list]
+    results = [(last - first).total_seconds() for result, (first, last) in spans.items()
+               if first and last and result not in superseded]
+
     print(f"{len(run_list)} runs (event={args.event or 'any'}), {min(created):%Y-%m-%d} to {max(created):%Y-%m-%d}, "
-          f"{len(commits)} commits.\n")
-    print(f"PR result time: p50 {fmt(pct(results, 50))}, p95 {fmt(pct(results, 95))}\n")
-    print(f"CI minutes: {billed} in {days:.0f} days, about {billed / days * 30:.0f} per month\n")
+          f"{len({result_key(r) for r in run_list})} results (one per commit for PRs and pushes, one per run for other"
+          f" events). The result time leaves out {len(superseded)} results with a cancelled run.\n")
+    label = "PR result" if args.event == "pull_request" else "Result"
+    print(f"{label} time: p50 {fmt(pct(results, 50))}, p95 {fmt(pct(results, 95))}\n")
     print("| job | runs | waiting p50/p95 | setup p50/p95 | running p50/p95 | total p50/p95 |")
     print("|---|---|---|---|---|---|")
     order = sorted(per_job.items(), key=lambda kv: -(pct(kv[1]["total"], 95) or 0))
@@ -134,7 +286,7 @@ def main():
     cost_b = max(sums, key=sums.get)
     print("\nWaiting includes time spent on `needs` jobs: a long wait on a job with `needs` is a shape problem, not a"
           " runner problem.")
-    print(f"PR time: the slowest job by p50 is '{slow_name}', and its biggest bucket is {slow_b}"
+    print(f"Time: the slowest job by p50 is '{slow_name}', and its biggest bucket is {slow_b}"
           f" ({fmt(pct(slow[slow_b], 50))}).")
     print(f"Cost: summed over all jobs, the biggest bucket is {cost_b} ({fmt(sums[cost_b])} per run at p50).")
 

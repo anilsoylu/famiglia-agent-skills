@@ -1,7 +1,7 @@
 # CI speed: tools
 
 Setup, checks and known gaps for each default in the budget table. Versions and prices move fast: check the tool's
-current docs or pricing page before you rely on a detail here (notes checked 2026-11).
+current docs or pricing page before you rely on a detail here (notes checked 2026-12).
 
 ## Contents
 
@@ -13,6 +13,7 @@ current docs or pricing page before you rely on a detail here (notes checked 202
 - [Format: oxfmt](#format-oxfmt)
 - [Tests](#tests)
 - [Selection and the merge queue](#selection-and-the-merge-queue)
+- [Deploys, releases and scheduled jobs](#deploys-releases-and-scheduled-jobs)
 - [Local pre-push hook](#local-pre-push-hook)
 - [Budget enforcement](#budget-enforcement)
 - [Other stacks and CI systems](#other-stacks-and-ci-systems)
@@ -26,7 +27,12 @@ current docs or pricing page before you rely on a detail here (notes checked 202
   Ubuntu x64 in late 2026). GitHub has announced a per-minute platform fee that may also apply to third-party runners.
   Read both current pricing pages before you write a cost.
 - Alternatives with the same shape: Depot, Namespace, RunsOn (in the user's own AWS account), or self-hosted runners.
-  Compare queue time and price on this repo's audit, not on vendor claims.
+  Compare queue time and price on this repo's audit, not on vendor claims. When the repo is on stock runners, price at
+  least Blacksmith and Depot: the audit's minutes per label × each vendor's rate for the same vCPU count and OS. Put
+  both on the "needs you" list. Once the user has an account, run the slowest job on each before you choose.
+- Pick the size by the cores a job really uses. A suite that runs one file at a time keeps about 1.5 cores busy, so it
+  runs as fast on 4 vCPU as on 8, at half the price. macOS and Windows minutes cost several times a Linux minute, so
+  move everything to Linux that doesn't need the other OS.
 - Cancel superseded runs on PR branches, but never on the default branch or in the merge queue:
 
   ```yaml
@@ -37,8 +43,8 @@ current docs or pricing page before you rely on a detail here (notes checked 202
 
 ## Setup: clone and caches
 
-- Clone blobless, not shallow. A shallow clone (`fetch-depth: 1`) has no merge base, so affected-only selection and
-  changed-file checks either fail or fall back to running everything.
+- Clone blobless when a tool needs the merge base, as `nx affected` and `turbo --affected` do. With `fetch-depth: 1`
+  they fail or fall back to running everything.
 
   ```yaml
   - uses: actions/checkout@v4
@@ -47,11 +53,16 @@ current docs or pricing page before you rely on a detail here (notes checked 202
       filter: blob:none
   ```
 
+- `fetch-depth: 2` is enough on `pull_request` when your own script does the diff: GitHub checks out a merge commit, so
+  `git diff HEAD^1 HEAD` is the PR's change. A job that needs no diff can keep `fetch-depth: 1`. In a big repo, add
+  `sparse-checkout` to leave out what the job never reads.
 - On GitHub, a cache saved on a PR branch is visible only to that branch. A cache saved on the default branch is
   visible to every PR. So run the cache-saving job on every push to the default branch, and let PRs restore only.
   That is what gets PR hit rates above 95%.
 - Cache `node_modules` itself (plus the package manager's cache). Key it on OS, runtime version and the lockfile hash.
   On an exact hit, skip the install step completely. On a miss, install and save.
+- The same rule holds for compiler and test caches, such as Vitest's module cache: save on the default branch, restore
+  on PRs. A cache that every PR writes evicts the entries that all PRs need.
 - Measure the hit rate: count restore hits against total PR jobs in the audit window.
 
 ## Install: bun
@@ -129,9 +140,34 @@ current docs or pricing page before you rely on a detail here (notes checked 202
   whose checks are required. In `merge_group` runs and on pushes to the default branch, run the full suite with no
   selection. It exists only for public repos owned by an organization and for repos on GitHub Enterprise Cloud. If
   the ruleset has no merge queue option, SKILL.md rule 1 says what to do.
+- **Fail open.** When the script that detects changes can't resolve the diff, run everything.
+- **One required check.** GitHub counts a skipped job as passed, so a cancelled or wrongly skipped job can let a PR
+  merge. Add a last job that `needs` every other job, runs with `if: always()`, and fails unless each result is
+  `success`, or `skipped` because the change detection said so. Make it the only required check. Then adding or
+  resharding jobs needs no ruleset change.
 - Selection misses what the dependency graph can't see: files read at runtime, env and config files, code generation,
   dynamic imports, assets. Declare those as inputs (Nx `namedInputs`, Turbo `inputs`) or treat changes to them as
   "run everything".
+
+## Deploys, releases and scheduled jobs
+
+The audit's first table shows whether these cost more than the PR checks.
+
+- **Docker images.** Reuse layers between deploys: copy the lockfile and install before you copy the source, and keep
+  the layer cache outside the runner (`cache-from` and `cache-to` in `docker/build-push-action`, or the runner vendor's
+  layer cache). A code-only deploy then rebuilds only the last layers. A smaller image (multi-stage build, no build
+  tools or dev dependencies) saves its download on every job that pulls it.
+- **Build while the tests run.** Start the image or bundle at the same time as the tests, and let only the deploy or
+  publish step wait for both. A failed test then wastes one build but never ships.
+- **Build shared output once.** In a release for several platforms, build the platform-independent part (the JS bundle,
+  the web client) in one job and hand it to every platform job as an artifact. Run the platform jobs side by side and
+  publish once all of them pass. T3 Code (`pingdotgg/t3code`, `.github/workflows/release.yml`) ships six desktop builds
+  this way in about 9 minutes at the median, measured in December 2026. It also packages Windows on Linux
+  runners and uses a Windows runner only to verify the result.
+- **Scheduled jobs.** They often burn the most hours, because they run whether or not anyone waits. Look up shared data
+  once per run instead of once per item, run independent items in parallel, and check that the schedule is as frequent
+  as anyone needs. Keep parallel requests to someone else's site within its limits.
+- When a job mostly waits on something external, say so and give the smaller number. Don't promise 2x there.
 
 ## Local pre-push hook
 
