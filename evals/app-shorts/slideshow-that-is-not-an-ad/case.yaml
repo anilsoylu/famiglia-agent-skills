@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: slideshow-that-is-not-an-ad
+expected_outcome: |
+  slides.md has 7 slides about being broke soon after payday. Kumbara appears late, inside what the person does, and is named on one slide only. No slide
+  text has a download call, a price or an App Store badge. App screens are real, on 2 or 3 slides, never on neighbouring slides. One concrete object
+  runs through the slides and changes.
