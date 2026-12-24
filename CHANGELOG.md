@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.29 — 2026-12-24
+- app-shorts: the Postiz guide covers a self-hosted v2.31.0, where the MCP address leads to the web page until the proxy
+  sends it to the backend. Registration is closed from the first start, because Postiz still accepts the first account.
+
 ## 1.1.28 — 2026-12-24
 - app-shorts: new skill that makes TikTok and Instagram slideshows and short vertical videos for an app: formats that
   already work, one sample for approval, slides and film from the same page, a check against platform limits, scheduling
