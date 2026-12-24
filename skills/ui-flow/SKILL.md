@@ -46,6 +46,9 @@ isn't there" and say so in the report.
   skill isn't clear, use the "Common situations" table in `../ask-emil/SKILL.md`.
 - If two flows fit, pick the one closer to the user's words, and name the other one as a follow-up in the report.
   For flow 2, if it's unclear whether the motion is *bad*, *missing* or *too much*, ask that one question first.
+- Where a flow says `/animate`, pick the skill by what moves: several elements together (a stagger, a view swap, a list
+  closing a gap) go to `/choreograph`, something the user drags or swipes to `/gestures`, a Sonner toast to
+  `/ask-sonner`. One element stays with `/animate`.
 - In React Native or Expo, use `/animate-expo` wherever a flow says `/animate`, and skip `/mobile-native`, which only
   applies to the web. Native Swift work goes to `/write-swift` and leaves these flows.
 - Keep each run to one piece of UI, or the routes the user named. A broad ask ("the dashboard") gets narrowed the way
@@ -79,7 +82,8 @@ isn't there" and say so in the report.
 ## 3. Build for mobile
 
 1. `/pick-ui-library`: pick the library for the piece (Base UI's Drawer, for example) before building.
-2. `/gestures`: snap points, interruptible drag, and controls that don't start a drag.
+2. `/gestures`: build the piece here, with the library from step 1. Snap points, interruptible drag, and controls that
+   don't start a drag.
 3. `/mobile-native`: sticky hover, inputs that zoom the page, safe areas, the 100vh bug.
 4. `/animation-performance`: frame budget, for long or virtualized lists too.
 
