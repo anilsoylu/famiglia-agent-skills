@@ -46,8 +46,8 @@ isn't there" and say so in the report.
   skill isn't clear, use the "Common situations" table in `../ask-emil/SKILL.md`.
 - If two flows fit, pick the one closer to the user's words, and name the other one as a follow-up in the report.
   For flow 2, if it's unclear whether the motion is *bad*, *missing* or *too much*, ask that one question first.
-- Where a flow says `/animate`, pick the skill by what moves: several elements together (a stagger, a view swap, a list
-  closing a gap) go to `/choreograph`, something the user drags or swipes to `/gestures`, a Sonner toast to
+- On the web, where a flow says `/animate`, pick the skill by what moves: several elements together (a stagger, a view
+  swap, a list closing a gap) go to `/choreograph`, something the user drags or swipes to `/gestures`, a Sonner toast to
   `/ask-sonner`. One element stays with `/animate`.
 - In React Native or Expo, use `/animate-expo` wherever a flow says `/animate`, and skip `/mobile-native`, which only
   applies to the web. Native Swift work goes to `/write-swift` and leaves these flows.
@@ -125,7 +125,7 @@ the user answers, carry on from that step. Don't start over.
 
 | Missing | Fallback |
 |---|---|
-| any build step (`/animate`, `/gestures`, `/choreograph`) | `../emil-design-eng/SKILL.md`, applied to the piece |
+| any build step (`/animate`, `/gestures`, `/choreograph`, `/ask-sonner`) | `../emil-design-eng/SKILL.md`, applied to the piece |
 | `/review-animations` | review the diff against `../emil-design-eng/SKILL.md` and give an explicit Approve or Block |
 | `/prototype` | describe two or three directions in words and ask the user to pick, then build only that one |
 | any other step | skip it and list it under `skipped` |

@@ -9,14 +9,14 @@ nothing while an earlier update PR is still open. Read the PR before you merge i
 people wrote it.
 """
 import json, re, subprocess, sys, tempfile
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BRANCH = "chore/update-vendored-"
 MANIFESTS = (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".codex-plugin/plugin.json",
              ".cursor-plugin/plugin.json")
-CODE = {".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl"}
+TEXT = {".md", ".json", ".yaml", ".yml", ".txt"}
 
 
 def run(*command, cwd=ROOT):
@@ -28,6 +28,11 @@ def run(*command, cwd=ROOT):
 
 def sources(clone):
     return {s["repo"]: s for s in json.loads((clone / "vendor.json").read_text())["sources"]}
+
+
+def quoted(names):
+    """File and skill names as code. They come from other people, so none may end the code span and write Markdown."""
+    return ", ".join("`" + re.sub(r"[`\x00-\x1f]", "?", n) + "`" for n in names) or "none"
 
 
 def description(text):
@@ -45,7 +50,7 @@ def bump(clone, summary):
         path = clone / name
         path.write_text(path.read_text().replace(f'"version": "{old}"', f'"version": "{new}"'))
     log = clone / "CHANGELOG.md"
-    entry = f"# Changelog\n\n## {new} — {date.today()}\n" + "".join(f"- {line}\n" for line in summary)
+    entry = f"# Changelog\n\n## {new} — {datetime.now():%Y-%m-%d}\n" + "".join(f"- {line}\n" for line in summary)
     log.write_text(log.read_text().replace("# Changelog\n", entry, 1))
     return new
 
@@ -66,7 +71,8 @@ def main():
         before = sources(clone)
         run(sys.executable, "scripts/sync-vendor.py", "--latest", cwd=clone)
         run("git", "add", "-A", cwd=clone)
-        changed = run("git", "diff", "--cached", "--name-only", "--", "skills", "LICENSES", cwd=clone).splitlines()
+        diff = run("git", "diff", "--cached", "--name-only", "-z", "--", "skills", "LICENSES", cwd=clone)
+        changed = [name for name in diff.split("\0") if name]
         if not changed:
             print("Every vendored skill is up to date.")
             return
@@ -77,21 +83,19 @@ def main():
             names = sorted(n for n in src["skills"] if any(f.startswith(f"skills/{n}/") for f in changed))
             if names:
                 short, old, new = "/".join(repo.rstrip("/").split("/")[-2:]), before[repo]["ref"], src["ref"]
-                listed = ", ".join(f"`{n}`" for n in names)
-                summary.append(f"Updated from `{short}` ({new[:7]}): {listed}.")
-                body.append(f"- [`{short}`]({repo}/compare/{old}...{new}): {listed}")
+                summary.append(f"Updated from `{short}` ({new[:7]}): {quoted(names)}.")
+                body.append(f"- [`{short}`]({repo}/compare/{old}...{new}): {quoted(names)}")
         summary = summary or ["Updated the license files of vendored skills."]
 
-        code = [f for f in changed if Path(f).suffix in CODE]
-        texts = [f for f in changed if f.endswith("/SKILL.md")]
-        moved = [f.split("/")[1] for f in texts if (clone / f).exists()
+        other = [f for f in changed if f.startswith("skills/") and Path(f).suffix not in TEXT]
+        # Every vendored skill is in HEAD already; a SKILL.md deeper inside one is an ordinary file.
+        moved = [f.split("/")[1] for f in changed if re.fullmatch(r"skills/[^/]+/SKILL\.md", f)
                  and description(run("git", "show", f"HEAD:{f}", cwd=clone)) != description((clone / f).read_text())]
         body += ["", "## Read before merging", "",
                  "- Text that tells an agent to do something new: run a command, open a link, send data, drop a"
                  " warning.",
-                 "- Changed code: " + (", ".join(f"`{f}`" for f in code) or "none"),
-                 "- Changed descriptions, which decide when a skill is picked: "
-                 + (", ".join(f"`{n}`" for n in moved) or "none"),
+                 "- Changed files besides text and data: " + quoted(other),
+                 "- Changed descriptions, which decide when a skill is picked: " + quoted(moved),
                  "", "No check ran, because some checks run the vendored code. Read it, then run `scripts/check.sh` on"
                  " this branch."]
         run(sys.executable, "scripts/sync-readme.py", cwd=clone)
@@ -101,7 +105,8 @@ def main():
         if dry:
             print("\n".join([title, "", *body, "", run("git", "diff", "--cached", "--stat", cwd=clone)]))
             return
-        branch = BRANCH + version
+        # The time keeps it apart from a branch that a closed PR left behind.
+        branch = f"{BRANCH}{version}-{datetime.now():%Y%m%d%H%M%S}"
         run("git", "switch", "-q", "-c", branch, cwd=clone)
         run("git", "commit", "-q", "-m", title, cwd=clone)
         run("git", "push", "-q", "origin", branch, cwd=clone)

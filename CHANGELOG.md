@@ -11,6 +11,7 @@
   drag, `/ask-sonner` for a toast. The mobile flow now says that `/gestures` builds the piece with the chosen library.
 - New `scripts/vendor-pr.py`: opens a PR with the newest version of every vendored skill, from a temporary clone. It
   never merges, never runs the copied code, and lists the changed code and descriptions to read first.
+- `sync-vendor.py` no longer follows symlinks in a source, which could copy a local file into the repo.
 
 ## 1.1.31 — 2026-12-25
 - ci-speed: works on local CI too. `scripts/ci-time.py` wraps the local CI command and its jobs, and records their times

@@ -87,8 +87,8 @@ class Timer(Base):
 
     def signalled(self, script, send):
         """Exit status of a bash script after `send(process)`, once the script has printed its first line."""
-        # A shell ignores Ctrl-C for its background jobs, and children inherit that. Undo it, so the test works there too.
-        reset = lambda: [signal.signal(s, signal.SIG_DFL) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)]
+        # A shell ignores Ctrl-C for its background jobs, and children inherit that. Undo that, so the test runs there.
+        reset = lambda: signal.signal(signal.SIGINT, signal.SIG_DFL)
         process = subprocess.Popen(["bash", "-c", script], cwd=self.repo, env=ENV, stdout=subprocess.PIPE, text=True,
                                    start_new_session=True, preexec_fn=reset)
         self.addCleanup(process.stdout.close)

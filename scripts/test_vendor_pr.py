@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -67,6 +68,9 @@ class VendorPr(unittest.TestCase):
         self.git(cwd, "add", "-A")
         self.git(cwd, "commit", "-q", "-m", "x")
 
+    def updates(self):
+        return [b for b in self.branches() if b.startswith("chore/update-vendored-1.2.10-")]
+
     def update_source(self):
         self.write(self.source, {"demo/SKILL.md": SKILL.format("New words.", "New text."),
                                  "demo/run.sh": "echo hi\n"})
@@ -87,17 +91,44 @@ class VendorPr(unittest.TestCase):
         self.write(self.repo, {"notes.txt": "my unfinished work\n"})
         self.assertIn("https://example.test/pull/1", self.call())
         self.assertEqual(self.git(self.repo, "status", "--porcelain"), "?? notes.txt")
-        branch = "chore/update-vendored-1.2.10"
-        self.assertEqual(self.branches(), [branch, "master"])
+        (branch,) = self.updates()
         show = lambda path: self.git(self.origin, "show", f"{branch}:{path}")
         self.assertIn("New text.", show("skills/demo/SKILL.md"))
         self.assertIn('"version": "1.2.10"', show(".cursor-plugin/plugin.json"))
         self.assertTrue(show("CHANGELOG.md").startswith("# Changelog\n\n## 1.2.10 — "))
         self.assertIn("## 1.2.9 — 2026-01-01\n- Old.", show("CHANGELOG.md"))
         body = self.log.read_text()
-        self.assertIn("Changed code: `skills/demo/run.sh`", body)
+        self.assertIn("besides text and data: `skills/demo/run.sh`", body)
         self.assertIn("is picked: `demo`", body)
         self.assertNotIn("merge\x00", body)
+
+    def test_a_link_to_a_local_file_never_copies_its_contents(self):
+        secret = self.tmp / "secret"
+        secret.write_text("PRIVATE KEY\n")
+        (self.source / "demo" / "notes.md").symlink_to(secret)
+        (self.source / "NOTICE-x").symlink_to(secret)
+        self.commit(self.source)
+        self.call()
+        (branch,) = self.updates()
+        for path in ("skills/demo/notes.md", "LICENSES/skills/NOTICE-x"):
+            self.assertEqual(self.git(self.origin, "show", f"{branch}:{path}"), str(secret))
+
+    def test_a_branch_left_by_a_closed_pr_does_not_block_the_next_one(self):
+        self.update_source()
+        self.call()
+        time.sleep(1.1)  # the branch name holds the time
+        self.assertIn("https://example.test/pull/1", self.call())
+        self.assertEqual(len(self.updates()), 2)
+
+    def test_odd_file_names_are_listed_and_cannot_write_markdown(self):
+        self.write(self.source, {"demo/r\u00fan.sh": "x\n", "demo/a` Closes #12 `.sh": "x\n",
+                                 "demo/check": "#!/bin/sh\n",
+                                 "demo/templates/SKILL.md": SKILL.format("Nested.", "x")})
+        self.commit(self.source)
+        text = self.call("--dry-run")
+        for name in ("r\u00fan.sh", "a? Closes #12 ?.sh", "check"):
+            self.assertIn(f"`skills/demo/{name}`", text)
+        self.assertIn("is picked: none", text)
 
     def test_nothing_new_opens_nothing(self):
         self.assertIn("up to date", self.call())

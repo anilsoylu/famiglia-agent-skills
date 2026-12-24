@@ -33,7 +33,8 @@ def fetch(repo: str, ref: str, dest: Path) -> None:
     run("init", "-q")
     run("remote", "add", "origin", repo)
     run("fetch", "-q", "--depth", "1", "origin", ref)
-    run("checkout", "-q", "FETCH_HEAD")
+    # Write a symlink as a small text file. Followed, it could copy a file of this machine into the repo.
+    run("-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD")
 
 
 def head(repo: str) -> str:
