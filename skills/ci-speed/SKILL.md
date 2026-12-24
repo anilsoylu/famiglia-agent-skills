@@ -1,9 +1,9 @@
 ---
 name: ci-speed
 description: >-
-  Make a repo's CI, deploys, releases and scheduled jobs faster and cheaper without letting them lie: audit real runs,
-  aim for 4x, one ranked "CI Win" PR per change. For "CI is slow", "deploys take forever", "cut our Actions bill". A red
-  PR check goes to /pr-ready; slow app code to /perf.
+  Make a repo's CI (hosted or local), deploys, releases and scheduled jobs faster and cheaper without letting them
+  lie: audit real runs, aim for 4x, one ranked "CI Win" PR per change. For "CI is slow", "deploys take forever", "cut
+  our Actions bill". A red PR check goes to /pr-ready; slow app code to /perf.
 argument-hint: "[optional workflow or job to start with]"
 ---
 
@@ -46,6 +46,11 @@ Measure before you change anything.
   runners cost nothing on a public repo, so report only time there.
 - Rank the workflows by elapsed hours and by cost, and start at the top. For a workflow that doesn't run on PRs, see its
   jobs with `--workflow deploy.yml --event push` (or `schedule`, `release`). `--help` has the other options.
+- **Local CI** (a script such as `bun run ci`, or a pre-push hook, instead of hosted runners): GitHub has no history of
+  it. `python3 scripts/ci-audit.py --local` reports the runs that `scripts/ci-time.py` recorded in this clone. With no
+  records yet, add the timer as the first PR (`references/tools.md#local-ci-times`), run the local CI three times for a
+  first baseline, and go on from there. The budgets and both targets hold for local CI too. It has no queue and no
+  runner bill, so leave those out.
 - No `gh`, no remote or no run history: say so plainly and don't invent p50/p95 numbers. Time each step once locally,
   label those numbers as estimates, and say that real numbers need run history.
 - Fix the biggest bucket first. It is rarely the tests, so don't spend time deleting them.
@@ -96,7 +101,10 @@ the selection or declare the missing dependency, then repeat. Close the throwawa
 
 ## 5. Deliver
 
-- One small PR per change, with before and after numbers from real CI runs, not local runs.
+- One small PR per change, with before and after numbers from real CI runs, not from a command you timed by hand.
+  Recorded local CI runs are real when local CI is the merge gate: split them at the time of the change's first
+  commit (`git log -1 --format=%cI <sha>`), with `--until` for before and `--since` for after. Run the local CI three
+  times on the branch, and say which machine it was.
 - Every PR description starts with this block:
 
   ```
@@ -174,6 +182,7 @@ the medium and high ones or names them.
 | No PR runs in the history (CI runs only on push) | Run `scripts/ci-audit.py --event push`, or `--event ''` for all events, and say which event the numbers come from. |
 | The audit says "no rate" for a runner | Pass `--rate LABEL=USD` from the vendor's pricing page. If you can't find the price, report minutes and no cost. |
 | The PRs conflict or fail when merged together | Fix the PR that breaks the others, or say in both PRs which one has to merge first. Then rehearse again. |
+| `ci-audit.py --local` finds no times | The local CI doesn't run through `scripts/ci-time.py` in this clone, or it ran in another clone. Wire it up as in `references/tools.md#local-ci-times`. |
 | The repo has no CI at all | Report it. Adding a first PR workflow is its own PR, measured from its first runs. |
 | No merge queue is available | Keep the full suite on PRs, skip selection, and put the trade-off on the "needs you" list (rule 1). |
 | The selection check stays green | Widen the selection or declare the missing dependency, then repeat step 4. |

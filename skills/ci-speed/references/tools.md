@@ -15,6 +15,7 @@ current docs or pricing page before you rely on a detail here (notes checked 202
 - [Selection and the merge queue](#selection-and-the-merge-queue)
 - [Deploys, releases and scheduled jobs](#deploys-releases-and-scheduled-jobs)
 - [Local pre-push hook](#local-pre-push-hook)
+- [Local CI times](#local-ci-times)
 - [Budget enforcement](#budget-enforcement)
 - [Other stacks and CI systems](#other-stacks-and-ci-systems)
 
@@ -177,6 +178,33 @@ The audit's first table shows whether these cost more than the PR checks.
   @{upstream}...HEAD`, falling back to the default branch's merge base). Typecheck can't run per file, so run the whole
   `bun check`; it fits in the budget.
 - Measure the hook on a typical change. Over 9 s means people skip it with `--no-verify`.
+
+## Local CI times
+
+`scripts/ci-time.py` in this skill's folder records how long local CI takes. Copy it into the repo (for example
+`scripts/ci-time.py`), so that every clone and git hook has it. It needs `python3` and git, nothing else.
+
+- **The whole run.** Wrap the command people already use, so nobody has to remember a new one:
+
+  ```json
+  "ci": "python3 scripts/ci-time.py -- bash scripts/ci-local.sh"
+  ```
+
+  A pre-push hook that calls the same script directly gets the same prefix. A wrapped run inside a wrapped run counts
+  once.
+- **Each job.** Wrap a job's command, or, when the script measures the time itself, hand over the number:
+
+  ```bash
+  python3 scripts/ci-time.py --job lint -- bun run lint
+  python3 scripts/ci-time.py --job test --seconds "$seconds" --exit "$code"
+  ```
+
+  A shell function can't be wrapped: use the second form for it. Inside a container there is no clone to write to, so
+  time the `docker run` command from outside.
+- Records go to `ci-times.jsonl` in the clone's git folder. They hold names, seconds, exit codes and commits, never the
+  command or its output. They aren't committed, so each clone has its own history. Delete the file to start over.
+- Read them with `ci-audit.py --local`. Compare a change with `--until` and `--since`, both set to the time of its
+  first commit, on the same machine and with nothing heavy running beside it.
 
 ## Budget enforcement
 

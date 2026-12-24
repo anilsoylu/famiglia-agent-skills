@@ -10,12 +10,16 @@ Reads the runs through `gh api` and prints a markdown report in two parts:
   running (everything else) and total. Plus the result time: first run created to last job completed, per commit
   for PRs and pushes, and per run for other events.
 
+Local CI: when the clone has times recorded by ci-time.py, they come first, as counted runs and not as estimates. With
+--local the report is only those, and GitHub isn't asked.
+
 Cancelled runs count as cost. They don't count in run and result times, where they would look like fast runs.
 
 Usage: python3 ci-audit.py [--repo owner/name] [--runs 150] [--event pull_request] [--workflow ci.yml]
                            [--rate LABEL=USD_PER_MINUTE ...] [--json]
+       python3 ci-audit.py --local [--since 2026-12-20T14:00] [--until 2026-12-20T14:00] [--json]
 """
-import argparse, functools, json, math, re, subprocess, sys
+import argparse, functools, json, math, os, re, subprocess, sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -197,6 +201,72 @@ def print_30_days(flows, rest, rates):
     print()
 
 
+def local_log():
+    """Path of the times ci-time.py recorded in this clone, or None."""
+    out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True,
+                         text=True)
+    path = os.path.join(out.stdout.strip(), "ci-times.jsonl")
+    return path if not out.returncode and os.path.isfile(path) else None
+
+
+def local_times(path, since, until):
+    """Recorded local runs and their jobs. Times come from passed runs only: a failed run often stops early."""
+    entries, broken = [], 0
+    with open(path) as log:
+        for line in log:
+            try:
+                entry = json.loads(line)
+                entries.append({key: entry[key] for key in ("run", "name", "job", "seconds", "exit")}
+                               | {"start": ts(entry["start"])})
+            except (ValueError, KeyError, TypeError):
+                broken += 1
+    if broken:
+        print(f"{broken} unreadable line{'s' if broken > 1 else ''} in {path} skipped", file=sys.stderr)
+    # A job counts with its run, so a run that spans the boundary isn't split and one that never finished is left out.
+    chosen = {e["run"] for e in entries if not e["job"] and since <= e["start"] < until}
+    groups = defaultdict(list)
+    for entry in entries:
+        if entry["run"] in chosen:
+            groups[entry["name"], entry["job"]].append(entry)
+    result = {"since": since.isoformat(), "until": until.isoformat(), "runs": [], "jobs": []}
+    for (name, job), found in groups.items():
+        passed = [e["seconds"] for e in found if e["exit"] == 0]
+        result["jobs" if job else "runs"].append({
+            "name": name, **({"job": job} if job else {}), "count": len(found), "failed": len(found) - len(passed),
+            "run_p50_s": pct(passed, 50), "run_p95_s": pct(passed, 95),
+            "elapsed_hours": sum(e["seconds"] for e in found) / 3600})
+    for rows in (result["runs"], result["jobs"]):
+        rows.sort(key=lambda row: -(row["run_p50_s"] or 0))
+    return result
+
+
+def p50_p95(row):
+    return " / ".join(f"{v:.1f}s" if v is not None and v < 10 else fmt(v) for v in (row["run_p50_s"], row["run_p95_s"]))
+
+
+def print_local(local):
+    print(f"## Local CI, {local['since'][:16]} to {local['until'][:16]} UTC\n")
+    if not local["runs"]:
+        print("No finished runs in this period.\n")
+        return
+    print("| command | runs | failed | run time p50/p95 | elapsed hours |")
+    print("|---|---|---|---|---|")
+    for r in local["runs"]:
+        print(f"| {r['name']} | {r['count']} | {r['failed']} | {p50_p95(r)} | {r['elapsed_hours']:.2f} |")
+    if local["jobs"]:
+        print("\n| job | runs | time p50/p95 |")
+        print("|---|---|---|")
+        for j in local["jobs"]:
+            print(f"| {j['name']} / {j['job']} | {j['count']} | {p50_p95(j)} |")
+    print("\nMeasured on this clone's machine. Run times are from passed runs; hours include failed ones. When a run"
+          " takes much longer than its slowest job, look at setup and at jobs that wait for each other.\n")
+
+
+def moment(value):
+    """An ISO date or time; without a time zone it is this machine's."""
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
 def rate(value):
     label, _, usd = value.rpartition("=")
     if not label:
@@ -214,10 +284,33 @@ def main():
     ap.add_argument("--rate", type=rate, action="append", default=[], metavar="LABEL=USD",
                     help="price per minute of a runner label, from the vendor's current pricing page; repeatable")
     ap.add_argument("--json", action="store_true", help="print the 30-day list and the raw per-job numbers as JSON")
+    ap.add_argument("--local", action="store_true", help="report only the local CI times recorded by ci-time.py")
+    ap.add_argument("--since", type=moment, help=f"local runs from this ISO time on (default: {DAYS} days ago)")
+    ap.add_argument("--until", type=moment, help="local runs before this ISO time (default: now)")
     args = ap.parse_args()
+    if (args.since or args.until) and not args.local:
+        ap.error("--since and --until need --local")
 
-    repo = args.repo or subprocess.run(["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"],
-                                       capture_output=True, text=True).stdout.strip()
+    # Recorded times belong to this clone, so they say nothing about another repo passed with --repo.
+    path, local = None if args.repo and not args.local else local_log(), None
+    if path:
+        now = datetime.now(timezone.utc)
+        # A record can start in the same second as this report.
+        local = local_times(path, args.since or now - timedelta(days=DAYS), args.until or now + timedelta(seconds=1))
+    if args.local and not local:
+        sys.exit("No local CI times in this clone. Run local CI through ci-time.py first; its --help shows how.")
+
+    repo = None if args.local else args.repo or subprocess.run(
+        ["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"],
+        capture_output=True, text=True).stdout.strip()
+    if not repo and local:
+        if not args.local:
+            print("No GitHub repo found: this report has only the local runs.", file=sys.stderr)
+        if args.json:
+            print(json.dumps({"local": local}, indent=2))
+        else:
+            print_local(local)
+        return
     if not repo:
         sys.exit("No repo: pass --repo owner/name, or run inside a clone with a GitHub remote after `gh auth login`.")
     setup_re = re.compile(args.setup_pattern, re.I)
@@ -226,7 +319,7 @@ def main():
         flows, rest = last_30_days(repo, args.workflow, dict(args.rate), pool)
         run_list = runs(repo, args.runs, args.event, args.workflow)
         job_lists = list(pool.map(lambda r: jobs(repo, r["id"]), run_list))
-    if not flows and not run_list:
+    if not flows and not run_list and not local:
         sys.exit(f"No completed runs for {repo}. There is no history to audit.")
 
     per_job = defaultdict(lambda: defaultdict(list))
@@ -254,10 +347,15 @@ def main():
 
     if args.json:
         numbers = {name: dict(n) for name, n in per_job.items()}
-        print(json.dumps({"last_30_days": flows, "left_out": rest, "jobs": numbers}, indent=2))
+        print(json.dumps({"last_30_days": flows, "left_out": rest, "jobs": numbers, "local": local}, indent=2))
         return
 
     print(f"# CI audit: {repo}\n")
+    if local:
+        print_local(local)
+    if not flows and not run_list:
+        print("No GitHub Actions runs.")
+        return
     print_30_days(flows, rest, dict(args.rate))
     print(f"## Jobs for event {args.event or 'any'}\n")
     if not per_job:

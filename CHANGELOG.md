@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.31 — 2026-12-25
+- ci-speed: works on local CI too. `scripts/ci-time.py` wraps the local CI command and its jobs, and records their times
+  in the clone's git folder (`ci-times.jsonl`: names, seconds, exit codes and commits, never the command).
+  `ci-audit.py --local` reports them, and `--until` and `--since` split a change into before and after. A repo without
+  GitHub Actions gets this report instead of an error.
+
 ## 1.1.30 — 2026-12-25
 - ci-speed: covers deploys, releases and scheduled jobs, not only PR checks, and aims for at least 2x and up to 4x even
   where a workflow is already inside its budget.
