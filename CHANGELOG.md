@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.30 — 2026-12-25
+- ci-speed: covers deploys, releases and scheduled jobs, not only PR checks, and aims for at least 2x and up to 4x even
+  where a workflow is already inside its budget.
+- ci-speed: every PR opens with a "CI Win" block (before → after, 30-day hours and cost, risk). The PRs are rehearsed
+  together on a throwaway branch and ranked best first. It asks once before it merges the low-risk ones, and asks before
+  it spends a private repo's CI minutes on the rehearsal.
+- ci-speed: `ci-audit.py` lists the biggest workflows of the last 30 days, whatever starts them, with runner hours,
+  elapsed hours, billed minutes per runner label and cost (`--rate LABEL=USD`). It counts the runs instead of stretching
+  a short window to a month. Cancelled runs no longer make the result time look shorter, and scheduled runs on one
+  commit are timed one by one. `--json` now holds `last_30_days`, `left_out` and `jobs`.
+- ci-speed: `continue-on-error` is allowed on a step that checks nothing and that the result doesn't depend on.
+  `references/tools.md` gains patterns for Docker, releases and scheduled jobs, one required check that catches skipped
+  jobs, and a corrected note on shallow clones.
+
 ## 1.1.29 — 2026-12-24
 - app-shorts: the Postiz guide covers a self-hosted v2.31.0, where the MCP address leads to the web page until the proxy
   sends it to the backend. Registration is closed from the first start, because Postiz still accepts the first account.
