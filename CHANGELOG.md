@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.28 — 2026-12-25
+## 1.1.30 — 2026-12-25
 - ci-speed: covers deploys, releases and scheduled jobs, not only PR checks, and aims for at least 2x and up to 4x even
   where a workflow is already inside its budget.
 - ci-speed: every PR opens with a "CI Win" block (before → after, 30-day hours and cost, risk). The PRs are rehearsed
@@ -13,6 +13,16 @@
 - ci-speed: `continue-on-error` is allowed on a step that checks nothing and that the result doesn't depend on.
   `references/tools.md` gains patterns for Docker, releases and scheduled jobs, one required check that catches skipped
   jobs, and a corrected note on shallow clones.
+
+## 1.1.29 — 2026-12-24
+- app-shorts: the Postiz guide covers a self-hosted v2.31.0, where the MCP address leads to the web page until the proxy
+  sends it to the backend. Registration is closed from the first start, because Postiz still accepts the first account.
+
+## 1.1.28 — 2026-12-24
+- app-shorts: new skill that makes TikTok and Instagram slideshows and short vertical videos for an app: formats that
+  already work, one sample for approval, slides and film from the same page, a check against platform limits, scheduling
+  through Postiz, and ranking by estimated downloads instead of views. Images can come from Gemini, OpenAI, OpenRouter,
+  fal or the user's own photos; a paid call needs `--live`.
 
 ## 1.1.27 — 2026-12-24
 - kickoff: `env-check.sh` could print a password into the report. This happened when a `*_HOST` value held

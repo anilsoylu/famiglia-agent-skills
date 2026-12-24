@@ -26,7 +26,7 @@ GROUPS = {
                           "link-building", "competitors", "content-strategy"],
     "Writing": ["no-tropes", "humanizer", "copywriting", "stop-slop", "writing-for-agents"],
     "Growth and analytics": ["app-idea-test", "product-growth-audit", "cro", "analytics", "lead-magnets", "almost-paid",
-                             "onboarding-optimization", "bold-store-screenshots"],
+                             "onboarding-optimization", "bold-store-screenshots", "app-shorts"],
 }
 MAX = 150
 

@@ -126,6 +126,7 @@ Two skills remove AI tells. Install both and pick per job, or keep the one you l
 |---|---|
 | "should I build this app or game?", "make my game shareable" | `app-idea-test`: tests the idea before any code, then designs a share moment that needs no reward |
 | "why aren't users staying or paying?" | `product-growth-audit`: read-only audit of activation, retention and paid conversion, ends in a prioritized plan |
+| "make TikToks for my app", "which of my posts worked?" | `app-shorts`: slideshows and short videos from a format that already works, one sample first, then scheduling and a ranking by downloads |
 | "who almost paid?", "win back abandoned checkouts" | `almost-paid`: segments, value, an offer per segment, never sends |
 | "this landing page doesn't convert" | `cro` |
 
