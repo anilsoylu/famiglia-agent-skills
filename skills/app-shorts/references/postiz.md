@@ -42,8 +42,15 @@ No MCP in this agent? `POST /public/v1/posts` takes the same data: https://docs.
 ## Connect the agent
 
 Claude Code: `claude mcp add --transport http postiz https://<host>/mcp-oauth-dynamic`, then `/mcp` to sign in. Codex:
-`codex mcp add postiz --url https://<host>/mcp-oauth-dynamic`. This signs in through the browser and needs no key. An API
-key inside the URL also works, but ends up in config files and logs.
+`codex mcp add postiz --url https://<host>/mcp-oauth-dynamic`. This signs in through the browser and needs no key.
+
+Self-hosted, check that address first: `curl -i https://<host>/mcp-oauth-dynamic` must answer 401. A redirect to `/auth`
+means the Postiz image sends the path to its web page (seen in v2.31.0). Then do one of these:
+
+- In the reverse proxy, send `/mcp`, `/mcp-oauth-dynamic` and `/.well-known/oauth-*` to port 3000 of the Postiz container,
+  ahead of the rule for port 5000. In Traefik these are labels on the Postiz service. Sign-in then works.
+- Or use `https://<host>/api/mcp` with the header `Authorization: Bearer <API key>`, read from the environment. Don't put
+  the key in the URL: it ends up in config files and logs.
 
 ## Self-host it
 
@@ -54,8 +61,8 @@ Do this only when the user asks, on a server they name.
 2. **Install:** Coolify has a Postiz service; otherwise use the compose file from the Postiz docs. Pin a version instead of
    `latest`, and expose only Postiz itself. A ready-made template can be behind on security fixes, so compare its version
    with the latest release.
-3. **Close registration:** create the user's account at once, set `DISABLE_REGISTRATION=true`, restart, and confirm that
-   signing up is refused.
+3. **Close registration:** start with `DISABLE_REGISTRATION=true`. Postiz still accepts the very first account, so the
+   user signs up right after the start. Then confirm that a second sign-up is refused.
 4. **Back up** the Postgres database, the uploads volume and, if you set one, `ENCRYPTION_KEY`: without it the connected
    accounts can't be read back.
 5. **Check:** the page opens over HTTPS, an uploaded file opens from outside, and `integrationList` answers.
