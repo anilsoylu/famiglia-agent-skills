@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.32 — 2026-12-25
+- Updated the 12 marketing skills from `coreyhaines31/marketingskills` to its version of 2026-12-21 (`ai-seo` 2.14.2,
+  `seo-audit` 2.3.1, `copywriting` 2.4.1, `cro` 2.2.1 and others). Their descriptions are much shorter, and `seo-audit`
+  moved most of its text to files it reads only when needed.
+- New scripts: `ai-seo` checks which AI crawlers a site lets in, and `cro` counts words and weak labels on a screen.
+- `link-building` no longer refuses paid links that pass ranking credit. It states Google's rule and the risk once, then
+  leaves the choice to the user, and it lists link marketplaces.
+- ui-flow: at an `/animate` step it picks the skill by what moves: `/choreograph` for several elements, `/gestures` for a
+  drag, `/ask-sonner` for a toast. The mobile flow now says that `/gestures` builds the piece with the chosen library.
+- New `scripts/vendor-pr.py`: opens a PR with the newest version of every vendored skill, from a temporary clone. It
+  never merges, never runs the copied code, and lists the changed code and descriptions to read first.
+- `sync-vendor.py` no longer follows symlinks in a source, which could copy a local file into the repo.
+
 ## 1.1.31 — 2026-12-25
 - ci-speed: works on local CI too. `scripts/ci-time.py` wraps the local CI command and its jobs, and records their times
   in the clone's git folder (`ci-times.jsonl`: names, seconds, exit codes and commits, never the command).

@@ -1,87 +1,87 @@
 {
   "ai-seo": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/ai-seo",
     "license": "MIT",
-    "sha256": "58bd6c7a85703c8f897ad52271791713ba9928f7cc06a2a737963f45cb8e91a6"
+    "sha256": "0dd4e500d6b29fec6e488ec0529e63b8bb9f6a4863f9dff1064933410b3fb38e"
   },
   "analytics": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/analytics",
     "license": "MIT",
-    "sha256": "4b01f3815918fa160e44afd05bc1c5e259114f27e143fcc74eaa2177da41f967"
+    "sha256": "f966aeb9eec8c90833ffdd9df3a97c4ed563261a66b3cd36123f090c76aea1d0"
   },
   "competitors": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/competitors",
     "license": "MIT",
-    "sha256": "3bea457555c438e71680a8eaf2feedc19d81cffaa99dbf63d912627008cdcb06"
+    "sha256": "635d9dd05666d065d4a1ab40a5f225bfab6447f3e0ef23b61536d7c4721c25c2"
   },
   "content-strategy": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/content-strategy",
     "license": "MIT",
-    "sha256": "d0ead437dce01958e9a963c0474e6b6082d1b7b92dfe2adb68e39be375d480dc"
+    "sha256": "e1da9e876c5c4cda3c03813e09f52767d53f6574247e62bef22f973845cd32e9"
   },
   "copywriting": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/copywriting",
     "license": "MIT",
-    "sha256": "a5ba58e8db591838edefe07084a5b3f5ec260ac8a38ee3701a6f7c4f27fa9aba"
+    "sha256": "69665e606f52d5004e1b1cebe3cc2af0604d85b53a378a0b0027bd37c6bc5a4e"
   },
   "cro": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/cro",
     "license": "MIT",
-    "sha256": "a7bfbec3b5ecf6ada80728e9989b36747cde3a9472580578a3d2d66d7e517b00"
+    "sha256": "af94662b28a59421eb053065ceb050bb5a0e3e6ec0ae9c99b5867442b20dff78"
   },
   "lead-magnets": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/lead-magnets",
     "license": "MIT",
-    "sha256": "4a5842354a1b1615c0cee085deded249bfdc8d8c83cf8e960365d51a0c5166c9"
+    "sha256": "fc94dedfdbfd2ee6b4e078923c9feea90359839225366a2135c593172d8e37d6"
   },
   "link-building": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/link-building",
     "license": "MIT",
-    "sha256": "daf560f8b32c955a992e6ef1e7e668e73ed1edff22be5dbf22aa5bcb69518b2a"
+    "sha256": "73fee6a2c630b5cd0eddd1da020c245c099c5fd31ed7fba02e281417b58e937c"
   },
   "programmatic-seo": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/programmatic-seo",
     "license": "MIT",
-    "sha256": "0f24ae992b856417d7ab5434ca0edd2b8191704dcd8731e67749208f4ff70139"
+    "sha256": "f054153d3edcf8fae8258a8b3ae07c432f3760c95eb6a6b06d4dcc525e39e82e"
   },
   "schema": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/schema",
     "license": "MIT",
-    "sha256": "e50bc4bb09efbfab52b6fe5ba34f8980032a2046be9760e4ac87bdaa4085dfbc"
+    "sha256": "bc7da667bb5c4d27f9747febf9616c8ac145fe7296f499565e561263325b3697"
   },
   "seo-audit": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/seo-audit",
     "license": "MIT",
-    "sha256": "dc5d5f6cee68675b5e56b581a48c4a9554bd8a420916e5d57843e650d18308a7"
+    "sha256": "05c36e6c2a55ea0eab9fd9972faa24419c2d471f0911e86f08acf7b9a1a16c88"
   },
   "site-architecture": {
     "repo": "https://github.com/coreyhaines31/marketingskills",
-    "ref": "0cd9b3a0ef4c411a1d690419ce843f2a1da32cce",
+    "ref": "52e78c716af775e50b80f72025413872aa0b09b5",
     "path": "skills/site-architecture",
     "license": "MIT",
-    "sha256": "ffedde0f08e8661ea7ca38842373c6d57b4c871b7c2cb1af0df319dd296a1748"
+    "sha256": "a76272b2b4d3cb8fd7b7a24a1dc404ed22a82c5ee927923adc86c9b4b8633b18"
   },
   "security-audit": {
     "repo": "https://github.com/cloudflare/security-audit-skill",
