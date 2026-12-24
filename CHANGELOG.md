@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.28 — 2026-12-24
+- app-shorts: new skill that makes TikTok and Instagram slideshows and short vertical videos for an app: formats that
+  already work, one sample for approval, slides and film from the same page, a check against platform limits, scheduling
+  through Postiz, and ranking by estimated downloads instead of views. Images can come from Gemini, OpenAI, OpenRouter,
+  fal or the user's own photos; a paid call needs `--live`.
+
 ## 1.1.27 — 2026-12-24
 - kickoff: `env-check.sh` could print a password into the report. This happened when a `*_HOST` value held
   `user:password@host` or a URL, when a password in a database URL had an unescaped slash, when a variable had a default
