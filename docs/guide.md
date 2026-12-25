@@ -87,6 +87,7 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | "merge to master" | `dev-flow` → merge: `/cpr`, then waits for green checks, merges and pulls |
 | "fix CI", "address the reviews" | `pr-ready` |
 | "is it production ready?" | `dev-flow` → end: production audit with a scorecard and the "server dies / scale" answers |
+| "it's live, but we never looked at performance or security" / `/live-app-audit` | `live-app-audit`: identifies the stack, platforms and services, runs the audits above read-only, stops at a plan, then fixes one task at a time |
 
 **Design** (Emil Kowalski's skills, flows from [aiforui.dev](https://aiforui.dev/skills))
 
