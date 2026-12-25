@@ -56,6 +56,7 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | "ready to commit" / `/commit-gate` | `/perf` → `/optimize` → `/security-audit` on the diff, one go/no-go report. Never commits |
 | "open a PR" / `/cpr` | `clean` → `pr-update`, ends with the PR link |
 | "merge to master" | `dev-flow` → merge: `/cpr`, then waits for green checks, merges and pulls |
+| "it's live, but we never looked at performance or security" / `/live-app-audit` | `live-app-audit`: finds out what the project is built with, audits speed, stability, security, scale and services such as RevenueCat or Sentry, then stops at a plan for approval |
 | "build a share menu" / "the app feels off" / "polish the app" | `ui-flow` → picks one of the four aiforui.dev flows and runs its Emil Kowalski skills in order |
 | "start SEO for mysite.com" | `seo-agency` → onboarding: asks the stage and your data sources, sets up `agency/` in your project |
 | "write a page for <keyword>" | brief → write → fresh-context review → ship list |
@@ -68,8 +69,8 @@ All the tables (code, design, SEO, writing, growth): [docs/guide.md](docs/guide.
 
 ## What's inside
 
-famiglia is sixteen skills of its own (`dev-flow`, `review`, `verify`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
-`find-state-machines`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `app-idea-test`, `app-shorts`, `bold-store-screenshots`, `kickoff`) plus the best
+famiglia is seventeen skills of its own (`dev-flow`, `review`, `verify`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
+`find-state-machines`, `live-app-audit`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `app-idea-test`, `app-shorts`, `bold-store-screenshots`, `kickoff`) plus the best
 skills they hand work to, bundled unchanged from their authors. `kickoff` can also install subagents (Claude Code, Codex,
 OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.md](docs/skills.md); how it all fits together is in
 [docs/guide.md](docs/guide.md).
@@ -77,7 +78,7 @@ OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.m
 ## Contributing
 
 Issues and PRs are welcome. [AGENTS.md](AGENTS.md) explains the layout, the scripts and the evals. In short: edit our
-sixteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
+seventeen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
 our own skills: numbered steps, an `## If something fails` table, a description of at most 60 words, and a SKILL.md
 under 500 lines.
 

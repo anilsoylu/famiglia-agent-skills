@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.33 — 2026-12-26
+- live-app-audit: new skill that audits an app or game that already has users. It first finds out the stack, the live
+  platforms, the backend and the outside services, and covers only those: Expo, Swift, Kotlin, Flutter, Godot, Unity or
+  web, plus RevenueCat, PostHog, Sentry and AdMob where they are used. It runs `dev-flow`, `perf`, `find-state-machines`
+  and `security-audit` read-only, stops at a plan for approval, and then fixes one task at a time without new features
+  or breaking old app versions.
+
 ## 1.1.32 — 2026-12-25
 - Updated the 12 marketing skills from `coreyhaines31/marketingskills` to its version of 2026-12-21 (`ai-seo` 2.14.2,
   `seo-audit` 2.3.1, `copywriting` 2.4.1, `cro` 2.2.1 and others). Their descriptions are much shorter, and `seo-audit`

@@ -15,7 +15,7 @@ GROUPS = {
                                  "to-spec", "to-tickets", "setup-matt-pocock-skills", "triage", "review", "verify", "commit-gate",
                                  "perf", "optimize", "ci-speed", "security-audit", "clean", "cpr", "pr-update",
                                  "pr-ready", "pr-triage", "stacked-pr", "list-open-work", "suck-codebase",
-                                 "find-state-machines", "retro", "papercut"],
+                                 "find-state-machines", "live-app-audit", "retro", "papercut"],
     "UI and frontend": ["ui-only", "ui-system", "visual-verify", "vercel-react-best-practices"],
     "Design (Emil Kowalski)": ["ui-flow", "ask-emil", "emil-design-eng", "apple-design", "animation-vocabulary",
                                "ui-research", "pick-ui-library", "prototype", "animate", "choreograph", "gestures", "mobile-native", "animate-expo",
