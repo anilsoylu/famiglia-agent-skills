@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.34 — 2026-12-26
+- live-app-audit: goes past the checklist with `references/deep-checks.md`. It searches the project for the causes of
+  bugs that were fixed before, tries to break the rules that must always hold (one ad, one reward), compares each slow
+  path with the fastest it could be, and lists what could be removed.
+- live-app-audit: a complaint such as "it lags" is first split into the problems it could mean, each with the sign that
+  tells it apart. The report explains up to 8 expert terms from the findings.
+- live-app-audit: every fix leaves a guard (test, lint rule, constraint or CI limit), and a speed task states the gain
+  that keeps it before anything is measured.
+- live-app-audit: the full security audit no longer starts on its own. The skill offers it with its cost and waits for a
+  yes.
+
 ## 1.1.33 — 2026-12-26
 - live-app-audit: new skill that audits an app or game that already has users. It first finds out the stack, the live
   platforms, the backend and the outside services, and covers only those: Expo, Swift, Kotlin, Flutter, Godot, Unity or
