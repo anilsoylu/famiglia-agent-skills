@@ -25,7 +25,9 @@ and the number of players.
   points are not legal advice.
 - **Read-only.** In an existing game, change no code, no live settings and no analytics or store configuration. Read
   credentials without printing them, and put no player's name, email or ID in the report.
-- **Say where a claim comes from.** Use the labels below, and never fill a gap with a number you remember.
+- **Say where a claim comes from.** Use the labels below, and never fill a gap with a number you remember. That includes
+  store fees, account prices and tax rates: open the page today, or write "look this up" with no number. "From memory"
+  is not a label.
 
 | Label | Use it for |
 |---|---|
@@ -162,12 +164,15 @@ Lead with the answer: the one thing that matters most and why.
 
 1. The main problem in two or three sentences, with its evidence
 2. The card, and what could and couldn't be measured
-3. The list, in priority order
-4. What not to do, and why
-5. Open questions
+3. The first session today, as the timeline table from step 3: one row per step, from opening the app to the first win,
+   each with its own `file:line`
+4. The list, in priority order
+5. What not to do, and why
+6. Open questions
 
 Each item in the list has: the problem, the evidence with its label, the change in terms of this game, the effort (hours,
-days or weeks for this team), and the number that will show whether it worked.
+days or weeks for this team), the number that will show whether it worked, and the result that would make you undo it
+("undo if ...").
 
 Set the order by where players are lost first, because nobody who left on day one will see a legacy system or a shop:
 
