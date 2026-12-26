@@ -36,10 +36,17 @@ design plan. The skill writes no game code and explains each expert term where i
     lists, keep the "does not fit" notes, and state the listed evidence gaps instead of filling them. Don't rely on
     snippet-only law claims: open the page or leave them out. Use `skills/product-growth-audit/SKILL.md` as the model
     for the layout.
-- [ ] 2. Write `skills/game-growth/SKILL.md` and `references/` (`first-session.md`, `characters-and-legacy.md`,
+- [x] 2. Write `skills/game-growth/SKILL.md` and `references/` (`first-session.md`, `characters-and-legacy.md`,
   `retention.md`, `monetization.md`, `benchmarks.md`) with the `/skill-creator` method.
   - Done when: `python3 scripts/check-refs.py` passes, the description is at most 60 words, and every number has its
     source and year next to it.
+  - Done on 2026-12-26: `SKILL.md` (about 200 lines, 59-word description) and the 5 reference files. `check-refs.py` passes,
+    every source link comes from the research file, and table numbers carry their source in the header row. Law claims
+    that nobody opened were left out and are listed as "not verified". `sync-readme.py --check` will fail until task 4
+    adds the skill to `GROUPS`. Next: task 3 on this branch, with `evals/product-growth-audit/` as the model for the case
+    layout and the eval command in `AGENTS.md`. Grade what a run without the skill likely misses: crossing out features
+    that don't fit (guild, season pass) with a reason, `file:line` evidence for the first-session timeline, no target for
+    the share of paying players, and the first session placed above revenue in the priority order.
 - [ ] 3. Two evals with invented data: a character game from scratch, and an existing game that loses players on day
   one. One run with the plugin and one without, 4 in total.
   - Done when: the plugin run passes the target grader that the baseline fails; a case that measures nothing is deleted.
