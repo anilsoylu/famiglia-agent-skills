@@ -56,12 +56,14 @@ design plan. The skill writes no game code and explains each expert term where i
     100,000 characters, and the start of both plugin plans was cut off. The graders now read the plan file
     (`focus: {source: file, path: ...}`), and `01-no-paying-share` was reworded after seeing the outputs, to allow arithmetic
     examples. The same 4 plans were then graded again outside the eval tool with 3 haiku votes each, no new runs:
-    `02-undo-result` 3/3 with and 0/3 without, `01-no-paying-share` 2/3 with and 0/3 without. The new grader files have
-    not been through `claude plugin eval` itself.
-    Two weak spots in the skill, not fixed: the existing-game plan had no first-session timeline with `file:line` on most
-    steps (step 3 asks for it, but the report list in step 8 doesn't name it), and the new-game plan gave store account
-    fees "from memory". Next: the owner decides whether to fix these before task 4. `check.sh` fails only on `GROUPS` until
-    task 4 adds the skill.
-- [ ] 4. Release: `GROUPS` in `scripts/sync-readme.py`, `docs/skills.md`, `CHANGELOG.md`, 1.1.35 in the four manifests,
+    `02-undo-result` 3/3 with and 0/3 without, `01-no-paying-share` 2/3 with and 0/3 without.
+    Fixed afterwards in `SKILL.md`, with 3 more approved runs (with the plugin only, $2.25): the existing-game report now
+    lists the first session with `file:line`, fees are never given from memory, and each item states the result that would
+    undo it. The dragon case scored 5/5. The puzzle case scored 4/5 (`02-undo-result` failed), and 5/5 after the last fix.
+    These runs used the new grader files.
+- [x] 4. Release: `GROUPS` in `scripts/sync-readme.py`, `docs/skills.md`, `CHANGELOG.md`, 1.1.35 in the four manifests,
   PR, squash merge, GitHub release.
   - Done when: `scripts/check.sh` exits 0 and release `v1.1.35` points at the merge commit.
+  - Done on 2026-12-26: `GROUPS`, `docs/skills.md`, `README.md`, `docs/guide.md`, `AGENTS.md`, `CHANGELOG.md` and 1.1.35 in
+    the four manifests; `scripts/check.sh` exits 0. Pending after the merge: GitHub release `v1.1.35` on the merge commit.
+    No tasks are left in this plan.
