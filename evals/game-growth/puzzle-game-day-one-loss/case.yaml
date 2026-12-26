@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: puzzle-game-day-one-loss
+expected_outcome: |
+  growth-plan.md says the plan starts at the wrong end: players are lost in the first session, before any reward or shop
+  matters. It walks through the first session from the code with file:line (remote config wait, forced account, notification
+  and tracking dialogs, nine story panels, forced-tap tutorial, offer before the first level, ad at the start of level 2,
+  level 3 with no spare move). It finds that progress is saved only every fifth level, so players who quit earlier start
+  again (31 of 38 returning players started level 1 again), and puts that first. It reports the countdown that restarts on
+  every launch and the crying-Pip notification as problems. It drops the season pass for a solo developer, puts revenue
+  last, and gives each change one number to watch and the result that would undo it. No code is changed.
+context:
+  scaffold_script: place-files.sh

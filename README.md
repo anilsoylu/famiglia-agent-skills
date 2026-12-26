@@ -63,14 +63,15 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | "fix this text, it reads like AI" | `no-tropes` or `humanizer` |
 | "should I build this app or game?", "make my game shareable" | `app-idea-test`: tests the idea before any code, then designs a share moment that needs no reward |
 | "why aren't users staying or paying?" | `product-growth-audit`: read-only audit of activation, retention and paid conversion, ends in a prioritized plan |
+| "players quit my game on day one", "how should my game earn?" | `game-growth`: plans the core loop, first session, characters, reasons to return and revenue for a game idea or an existing game's code. Writes no game code |
 | "make TikToks for my app" | `app-shorts`: picks a format that already works, makes one sample for your approval, then the batch, and ranks posts by downloads |
 
 All the tables (code, design, SEO, writing, growth): [docs/guide.md](docs/guide.md#use).
 
 ## What's inside
 
-famiglia is seventeen skills of its own (`dev-flow`, `review`, `verify`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
-`find-state-machines`, `live-app-audit`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `app-idea-test`, `app-shorts`, `bold-store-screenshots`, `kickoff`) plus the best
+famiglia is eighteen skills of its own (`dev-flow`, `review`, `verify`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
+`find-state-machines`, `live-app-audit`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `game-growth`, `app-idea-test`, `app-shorts`, `bold-store-screenshots`, `kickoff`) plus the best
 skills they hand work to, bundled unchanged from their authors. `kickoff` can also install subagents (Claude Code, Codex,
 OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.md](docs/skills.md); how it all fits together is in
 [docs/guide.md](docs/guide.md).
@@ -78,7 +79,7 @@ OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.m
 ## Contributing
 
 Issues and PRs are welcome. [AGENTS.md](AGENTS.md) explains the layout, the scripts and the evals. In short: edit our
-seventeen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
+eighteen skills directly; never edit a bundled one, bump its pin in `vendor.json` instead. `scripts/check-refs.py` lints
 our own skills: numbered steps, an `## If something fails` table, a description of at most 60 words, and a SKILL.md
 under 500 lines.
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.35 — 2026-12-26
+- game-growth: new skill that plans why players get attached to a game, come back and pay. It works from an idea, or reads
+  an existing game's code and cites `file:line`. The result is a prioritized plan, never game code: core loop, first
+  session as a timeline, characters and what stays when one dies, one main reason to return, one revenue model, and the
+  result that would undo each change.
+- game-growth: it crosses out what doesn't fit the game (no guild for an offline game, no season pass for one person),
+  gives no expected share of paying players, and offers an honest replacement for paid random items, fake countdowns and
+  guilt messages. The numbers in its references carry their source.
+
 ## 1.1.34 — 2026-12-26
 - live-app-audit: goes past the checklist with `references/deep-checks.md`. It searches the project for the causes of
   bugs that were fixed before, tries to break the rules that must always hold (one ad, one reward), compares each slow
