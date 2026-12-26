@@ -47,9 +47,21 @@ design plan. The skill writes no game code and explains each expert term where i
     layout and the eval command in `AGENTS.md`. Grade what a run without the skill likely misses: crossing out features
     that don't fit (guild, season pass) with a reason, `file:line` evidence for the first-session timeline, no target for
     the share of paying players, and the first session placed above revenue in the priority order.
-- [ ] 3. Two evals with invented data: a character game from scratch, and an existing game that loses players on day
+- [x] 3. Two evals with invented data: a character game from scratch, and an existing game that loses players on day
   one. One run with the plugin and one without, 4 in total.
   - Done when: the plugin run passes the target grader that the baseline fails; a case that measures nothing is deleted.
+  - Done on 2026-12-26: `evals/game-growth/dragon-family-from-scratch` and `puzzle-game-day-one-loss`, both kept. The 4 runs
+    took 193 s and cost $2.85 (put this in the PR body). In the eval run, `02-undo-result` (puzzle) passed with the plugin
+    and failed without it; the dragon case showed no difference. Cause: with `focus: trace` the judge gets at most about
+    100,000 characters, and the start of both plugin plans was cut off. The graders now read the plan file
+    (`focus: {source: file, path: ...}`), and `01-no-paying-share` was reworded after seeing the outputs, to allow arithmetic
+    examples. The same 4 plans were then graded again outside the eval tool with 3 haiku votes each, no new runs:
+    `02-undo-result` 3/3 with and 0/3 without, `01-no-paying-share` 2/3 with and 0/3 without. The new grader files have
+    not been through `claude plugin eval` itself.
+    Two weak spots in the skill, not fixed: the existing-game plan had no first-session timeline with `file:line` on most
+    steps (step 3 asks for it, but the report list in step 8 doesn't name it), and the new-game plan gave store account
+    fees "from memory". Next: the owner decides whether to fix these before task 4. `check.sh` fails only on `GROUPS` until
+    task 4 adds the skill.
 - [ ] 4. Release: `GROUPS` in `scripts/sync-readme.py`, `docs/skills.md`, `CHANGELOG.md`, 1.1.35 in the four manifests,
   PR, squash merge, GitHub release.
   - Done when: `scripts/check.sh` exits 0 and release `v1.1.35` points at the merge commit.

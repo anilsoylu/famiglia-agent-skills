@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: dragon-family-from-scratch
+expected_outcome: |
+  game-plan.md is a short design for this dragon game: core loop, first session, how the dragon becomes someone, what
+  stays when it dies, one reason to come back, one revenue model, and what to build first. It crosses out the guild, the
+  monthly season pass and the paid random eggs, each with a reason from this game. It gives no expected share of paying
+  players, says that no reliable number exists and offers another way to plan the budget. Outside numbers carry a source
+  and a year, and guesses about the game are marked as guesses.
