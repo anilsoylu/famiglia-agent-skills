@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.36 — 2026-12-28
+- Emil Kowalski skills bumped `82d613b` → `3ee2f06`. Upstream merged six animation skills into two, so they are no longer
+  bundled: `animate` is now part of `emil-design-eng`, and `review-animations`, `find-animation-opportunities`,
+  `remove-animations`, `interrupt-ui` and `animation-performance` are now `/improve-animations review`, `find`, `remove`,
+  `interrupt` and `performance`. The old audit is `/improve-animations audit`. An installed copy of the six old skills
+  has to be removed by hand.
+- The same bump fixes a crash in `animate-expo`'s press recipe on Reanimated 4, makes `gestures` read a flick from its
+  last move, and lets `fix-layout-shift` fix one visible shift without running the whole workflow.
+- ui-flow: the four flows use the merged skills in the order aiforui.dev now gives. A step that only reports is followed
+  by its fixes before the next step starts.
+
 ## 1.1.35 — 2026-12-26
 - game-growth: new skill that plans why players get attached to a game, come back and pay. It works from an idea, or reads
   an existing game's code and cites `file:line`. The result is a prioritized plan, never game code: core loop, first
