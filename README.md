@@ -56,6 +56,7 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | "ready to commit" / `/commit-gate` | `/perf` → `/optimize` → `/security-audit` on the diff, one go/no-go report. Never commits |
 | "open a PR" / `/cpr` | `clean` → `pr-update`, ends with the PR link |
 | "merge to master" | `dev-flow` → merge: `/cpr`, then waits for green checks, merges and pulls |
+| "dockerize this" / "the image is huge" / `/docker-tune` | `docker-tune`: fits the Dockerfile and Compose files to the project, protects volumes and secrets, and reports before and after numbers |
 | "it's live, but we never looked at performance or security" / `/live-app-audit` | `live-app-audit`: finds out what the project is built with, audits speed, stability, security, scale and services such as RevenueCat or Sentry, then stops at a plan for approval |
 | "build a share menu" / "the app feels off" / "polish the app" | `ui-flow` → picks one of the four aiforui.dev flows and runs its Emil Kowalski skills in order |
 | "start SEO for mysite.com" | `seo-agency` → onboarding: asks the stage and your data sources, sets up `agency/` in your project |
@@ -70,7 +71,7 @@ All the tables (code, design, SEO, writing, growth): [docs/guide.md](docs/guide.
 
 ## What's inside
 
-famiglia is eighteen skills of its own (`dev-flow`, `review`, `verify`, `commit-gate`, `optimize`, `ci-speed`, `suck-codebase`,
+famiglia is nineteen skills of its own (`dev-flow`, `review`, `verify`, `commit-gate`, `optimize`, `ci-speed`, `docker-tune`, `suck-codebase`,
 `find-state-machines`, `live-app-audit`, `papercut`, `ui-flow`, `seo-agency`, `product-growth-audit`, `game-growth`, `app-idea-test`, `app-shorts`, `bold-store-screenshots`, `kickoff`) plus the best
 skills they hand work to, bundled unchanged from their authors. `kickoff` can also install subagents (Claude Code, Codex,
 OpenCode) and three hooks (Claude Code only). The full list is in [docs/skills.md](docs/skills.md); how it all fits together is in

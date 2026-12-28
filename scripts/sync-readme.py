@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GROUPS = {
     "Code: plan to production": ["kickoff", "dev-flow", "grill-with-docs", "grilling", "domain-modeling",
                                  "to-spec", "to-tickets", "setup-matt-pocock-skills", "triage", "review", "verify", "commit-gate",
-                                 "perf", "optimize", "ci-speed", "security-audit", "clean", "cpr", "pr-update",
+                                 "perf", "optimize", "ci-speed", "docker-tune", "security-audit", "clean", "cpr", "pr-update",
                                  "pr-ready", "pr-triage", "stacked-pr", "list-open-work", "suck-codebase",
                                  "find-state-machines", "live-app-audit", "retro", "papercut"],
     "UI and frontend": ["ui-only", "ui-system", "visual-verify", "vercel-react-best-practices"],

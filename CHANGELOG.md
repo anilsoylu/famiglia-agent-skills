@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.37 — 2026-12-28
+- docker-tune: new skill that writes or fixes a project's Dockerfile, `.dockerignore` and Compose files. It reads the
+  stack, the place it runs and the place it builds first, ranks what matters there, and asks before an edit that can lose
+  data, such as a new Postgres major version or a renamed volume.
+- docker-tune: `scripts/docker-measure.py` gives the before and after numbers: rebuild time with and without a source
+  change, layer sizes, secret files in any layer (also deleted ones), the user, and whether the container stops cleanly.
+- docker-tune: tested templates for Next.js, Node.js, Bun, Python with uv, Go, Rust and static sites, plus references for
+  Compose in production and for caching, pinning and scanning in CI.
+
 ## 1.1.36 — 2026-12-28
 - Emil Kowalski skills bumped `82d613b` → `3ee2f06`. Upstream merged six animation skills into two, so they are no longer
   bundled: `animate` is now part of `emil-design-eng`, and `review-animations`, `find-animation-opportunities`,
