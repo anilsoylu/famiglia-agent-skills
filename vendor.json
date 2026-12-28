@@ -125,15 +125,13 @@
     },
     {
       "repo": "https://github.com/emilkowalski/skills",
-      "ref": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "ref": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "license_files": [
         "LICENSE"
       ],
       "skills": {
-        "animate": "skills/animate",
         "animate-expo": "skills/animate-expo",
-        "animation-performance": "skills/animation-performance",
         "animation-vocabulary": "skills/animation-vocabulary",
         "apple-design": "skills/apple-design",
         "ask-emil": "skills/ask-emil",
@@ -141,17 +139,13 @@
         "break-ui": "skills/break-ui",
         "choreograph": "skills/choreograph",
         "emil-design-eng": "skills/emil-design-eng",
-        "find-animation-opportunities": "skills/find-animation-opportunities",
         "fix-layout-shift": "skills/fix-layout-shift",
         "gestures": "skills/gestures",
         "improve-animations": "skills/improve-animations",
-        "interrupt-ui": "skills/interrupt-ui",
         "learn-taste": "skills/learn-taste",
         "mobile-native": "skills/mobile-native",
         "pick-ui-library": "skills/pick-ui-library",
         "prototype": "skills/prototype",
-        "remove-animations": "skills/remove-animations",
-        "review-animations": "skills/review-animations",
         "ui-research": "skills/ui-research",
         "write-swift": "skills/write-swift"
       }
