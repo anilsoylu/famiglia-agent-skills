@@ -89,6 +89,7 @@ Just talk. The right skill picks itself up. You can also call one directly with 
 | "is it production ready?" | `dev-flow` → end: production audit with a scorecard and the "server dies / scale" answers |
 | "dockerize this" / "the image is huge" / `/docker-tune` | `docker-tune`: fits the Dockerfile and Compose files to the project, protects volumes and secrets, and reports before and after numbers |
 | "it's live, but we never looked at performance or security" / `/live-app-audit` | `live-app-audit`: identifies the stack, platforms and services, runs the audits above read-only, stops at a plan, then fixes one task at a time |
+| "audit and optimize the entire codebase" / `/ultimate-audit` | `ultimate-audit`: loads `live-app-audit`, `optimize` and `docker-tune`, reads the whole codebase and its libraries' docs, then implements the improvements with before and after numbers and exact parity |
 
 **Design** (Emil Kowalski's skills, flows from [aiforui.dev](https://aiforui.dev/skills))
 

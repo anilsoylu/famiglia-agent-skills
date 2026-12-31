@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.38 — 2026-12-31
+- ultimate-audit: new skill that audits the entire codebase and implements the improvements, with before and after
+  numbers and exact parity. It loads `live-app-audit`, `optimize` and `docker-tune` first. The full brief is kept word for
+  word in `references/prompt.md`; SKILL.md only says how to load it.
+
 ## 1.1.37 — 2026-12-28
 - docker-tune: new skill that writes or fixes a project's Dockerfile, `.dockerignore` and Compose files. It reads the
   stack, the place it runs and the place it builds first, ranks what matters there, and asks before an edit that can lose
