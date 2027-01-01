@@ -53,8 +53,8 @@ python3 ~/.config/kickoff/with-env.py .env --names                    # the name
 python3 ~/.config/kickoff/with-env.py .env API_TOKEN -- ./deploy.sh   # only this variable, hidden in the output
 ```
 
-It refuses database addresses, and `guard.py` judges the command behind it like any other. Best effort: a value the
-command encodes first is not recognised in the output.
+It refuses database settings, and `guard.py` judges the command behind it like any other. Best effort: a value the
+command encodes first, or one shorter than 6 characters, is not recognised in the output.
 
 ### Hooks (Claude Code only)
 

@@ -74,8 +74,8 @@ host is remote or unclear, stop and ask.
 
 - A request is the permission to use the credentials it needs. When the project's env files hold them, run the command
   yourself; don't ask for the key or give the user a command to run.
-- Don't open an env file: `python3 ~/.config/kickoff/with-env.py <env file> NAME,NAME -- <command>` passes the values to
-  the command and hides them in its output (`--names` lists the names). Never print one or pass it as an argument.
+- Don't open an env file: `python3 ~/.config/kickoff/with-env.py <env file> NAME -- sh -c '<command that reads "$NAME">'`
+  passes the value on and hides it in the output (`--names` lists the names). Never print one.
 - Go back to the user only when a name is missing, the key is refused, or a step needs their browser or phone.
 - Deploying, spending money and deleting data need a clear request. One yes covers that piece of work: don't ask again.
 

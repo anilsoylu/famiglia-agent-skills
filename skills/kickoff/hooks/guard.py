@@ -145,12 +145,15 @@ def command_words(words, env):
             env[k] = v
         elif tuple(words[i:i + 2]) in WRAPPER_PAIRS:
             i, wrapped = i + 1, True
-        elif w in WRAPPERS:
-            wrapped = w
+        elif Path(w).name in WRAPPERS:  # also .venv/bin/python
+            wrapped = Path(w).name
         elif Path(w).name == "with-env.py" and "--" in words[i:]:  # with-env.py FILE NAMES -- COMMAND
             if words[i + 1] not in (".env", ".env.local"):
                 env[DOTENV] = words[i + 1]
-            i, wrapped = words.index("--", i), True
+            end = words.index("--", i)
+            redirect = next((j for j in range(i, end) if REDIRECT.match(words[j])), end)
+            words = words + words[redirect:end]  # `> file` before the `--` still counts as a write
+            i, wrapped = end, True
         elif wrapped == "timeout" and not w.startswith("-"):
             wrapped = True  # the duration
         elif wrapped == "dotenv" and w == "-e" and i + 1 < len(words):

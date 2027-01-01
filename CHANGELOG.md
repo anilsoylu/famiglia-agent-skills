@@ -5,9 +5,9 @@
   command itself with the key from the project's env file, instead of asking for the key or giving you a command, and
   one yes to a deploy covers that piece of work.
 - kickoff: new `scripts/with-env.py`, which `profile.py render` installs as `~/.config/kickoff/with-env.py`. It gives a
-  command only the variables you name, hides their values in the output and refuses database addresses.
+  command only the variables you name, hides their values in the output and refuses database settings.
 - kickoff: `guard.py` judges a command run through `with-env.py` like the command itself, so a migration behind it is
-  still checked. Rerun `/kickoff` to get the rules, the script and the hook.
+  still checked. It also sees through an interpreter path now, such as `.venv/bin/python manage.py migrate`. Rerun `/kickoff` to get the rules, the script and the hook.
 
 ## 1.1.38 — 2026-12-31
 - ultimate-audit: new skill that audits the entire codebase and implements the improvements, with before and after
