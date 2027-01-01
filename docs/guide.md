@@ -43,6 +43,19 @@ From a clone of the repo, change the profile with `python3 skills/kickoff/script
 the profile is complete), or delete `profile.json` to be asked again. To move projects that still have an old `start-anil-session` block, run
 `python3 skills/kickoff/scripts/profile.py migrate --root <projects dir>` (add `--dry-run` to preview).
 
+### Keys in env files (`with-env.py`)
+
+`/kickoff` also installs `~/.config/kickoff/with-env.py`. The rules tell the agent to use it when a job needs a key from
+an env file, so "deploy, the token is in `.env`" works without you pasting the key or running a command yourself:
+
+```bash
+python3 ~/.config/kickoff/with-env.py .env --names                    # the names, never a value
+python3 ~/.config/kickoff/with-env.py .env API_TOKEN -- ./deploy.sh   # only this variable, hidden in the output
+```
+
+It refuses database settings, and `guard.py` judges the command behind it like any other. Best effort: a value the
+command encodes first, or one shorter than 6 characters, is not recognised in the output.
+
 ### Hooks (Claude Code only)
 
 `kickoff` can install three hooks into `~/.claude/settings.json`. It shows a dry run and asks first, and it

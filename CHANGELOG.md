@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.39 — 2027-01-01
+- kickoff: the working rules now say that a request is the permission to use the credentials it needs. The agent runs the
+  command itself with the key from the project's env file, instead of asking for the key or giving you a command, and
+  one yes to a deploy covers that piece of work.
+- kickoff: new `scripts/with-env.py`, which `profile.py render` installs as `~/.config/kickoff/with-env.py`. It gives a
+  command only the variables you name, hides their values in the output and refuses database settings.
+- kickoff: `guard.py` judges a command run through `with-env.py` like the command itself, so a migration behind it is
+  still checked. It also sees through an interpreter path now, such as `.venv/bin/python manage.py migrate`. Rerun `/kickoff` to get the rules, the script and the hook.
+
 ## 1.1.38 — 2026-12-31
 - ultimate-audit: new skill that audits the entire codebase and implements the improvements, with before and after
   numbers and exact parity. It loads `live-app-audit`, `optimize` and `docker-tune` first. The full brief is kept word for

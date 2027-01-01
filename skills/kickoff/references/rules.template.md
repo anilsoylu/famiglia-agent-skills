@@ -70,6 +70,15 @@ URL in an env file can be production. Check the host from kickoff's `scripts/env
 reading env files, and print only the host. The guard hook blocks migrations and seeds against a remote host. If the
 host is remote or unclear, stop and ask.
 
+## Credentials
+
+- A request is the permission to use the credentials it needs. When the project's env files hold them, run the command
+  yourself; don't ask for the key or give the user a command to run.
+- Don't open an env file: `python3 ~/.config/kickoff/with-env.py <env file> NAME -- sh -c '<command that reads "$NAME">'`
+  passes the value on and hides it in the output (`--names` lists the names). Never print one.
+- Go back to the user only when a name is missing, the key is refused, or a step needs their browser or phone.
+- Deploying, spending money and deleting data need a clear request. One yes covers that piece of work: don't ask again.
+
 ## Finishing
 
 When a unit of work is finished, run `/dev-flow`. Without it: `/verify` when code changed, commit, `/cpr`, `/review`

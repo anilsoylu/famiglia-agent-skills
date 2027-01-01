@@ -16,8 +16,8 @@ history-rewriting in a separate step (`git config remote.x.mirror true`, `git re
 
 The command is split into segments on `&&`, `||`, `;`, `|`, `&`, parentheses and newlines, after heredoc bodies are
 removed. Each segment is judged by its command word only (after `KEY=val` prefixes and wrappers such as `npx`,
-`timeout` or `dotenv`), so a grep pattern or a commit message that mentions a migration is not a migration. Tools run
-through a package manager (`yarn prisma ...`), `bash -c` and `eval` strings are judged the same way; a `$(...)` or
+`timeout`, `dotenv` or kickoff's `with-env.py`), so a grep pattern or a commit message that mentions a migration is not
+a migration. Tools run through a package manager (`yarn prisma ...`), `bash -c` and `eval` strings are judged the same way; a `$(...)` or
 backtick substitution that runs a migration asks the user. Best effort: a tripwire, not a sandbox.
 - A write to Claude Code hooks or settings (`.claude/hooks/**`, `.claude/settings.json`, `.claude/settings.local.json`
   or the `.claude` folder itself, in the project or in `~`) asks the user: a `>`/`>>` redirect, `tee`, `rm`, `mv`,
@@ -66,7 +66,7 @@ SUBST = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
 WRAPPERS = {"npx", "bunx", "env", "sudo", "python", "python3", "timeout", "time", "nohup", "dotenv"}
 WRAPPER_PAIRS = {("bundle", "exec"), ("uv", "run"), ("poetry", "run")}
 SHELLS = {"bash", "sh", "zsh"}
-DOTENV = "dotenv -e"  # env key for a file named by `dotenv -e`; not a valid shell name, so it never collides
+DOTENV = "dotenv -e"  # env key for a file named by `dotenv -e` or with-env.py; no valid shell name, so no collision
 PACKAGE_MANAGERS = {"npm", "pnpm", "yarn", "bun"}
 VALUE_OPTIONS = {"--filter", "-F", "-w", "--workspace", "-C", "--dir", "--prefix", "--cwd", "workspace"}
 DB_KEYS = ("DATABASE_URL", "POSTGRES_URL", "DB_HOST")
@@ -145,8 +145,15 @@ def command_words(words, env):
             env[k] = v
         elif tuple(words[i:i + 2]) in WRAPPER_PAIRS:
             i, wrapped = i + 1, True
-        elif w in WRAPPERS:
-            wrapped = w
+        elif Path(w).name in WRAPPERS:  # also .venv/bin/python
+            wrapped = Path(w).name
+        elif Path(w).name == "with-env.py" and "--" in words[i:]:  # with-env.py FILE NAMES -- COMMAND
+            if words[i + 1] not in (".env", ".env.local"):
+                env[DOTENV] = words[i + 1]
+            end = words.index("--", i)
+            redirect = next((j for j in range(i, end) if REDIRECT.match(words[j])), end)
+            words = words + words[redirect:end]  # `> file` before the `--` still counts as a write
+            i, wrapped = end, True
         elif wrapped == "timeout" and not w.startswith("-"):
             wrapped = True  # the duration
         elif wrapped == "dotenv" and w == "-e" and i + 1 < len(words):
