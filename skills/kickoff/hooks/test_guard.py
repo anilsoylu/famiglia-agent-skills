@@ -21,6 +21,16 @@ GUARD_CASES = [  # (name, command, fixture dir, expected decision or None)
     ("delete flag", "cd . && git push origin --delete feat/x", "feature", "ask"),
     ("push option value is not a flag", "git push -o ci.skip origin feat/x", "feature", None),
     ("force push in a commit message", 'git commit -m "never git push --force"', "feature", None),
+    # A command run through kickoff's with-env.py is judged like the command itself.
+    ("migration through with-env", "python3 ~/.config/kickoff/with-env.py .env API_KEY -- npx prisma migrate deploy",
+     REMOTE, "deny"),
+    ("migration through with-env and sh -c", "python3 ~/.config/kickoff/with-env.py .env API_KEY -- sh -c 'npx prisma db push'",
+     REMOTE, "deny"),
+    ("migration through with-env and another env file",
+     "python3 ~/.config/kickoff/with-env.py .env.production DB_HOST -- npx prisma migrate deploy", "local", "ask"),
+    ("deploy call through with-env", "python3 ~/.config/kickoff/with-env.py .env API_KEY -- curl -sS https://example.test/push",
+     REMOTE, None),
+    ("with-env lists names", "python3 ~/.config/kickoff/with-env.py .env --names | grep -i push", REMOTE, None),
     # Review findings on PR #15.
     ("deny after a push ask still denies", "git push -f origin x; npx prisma migrate deploy", REMOTE, "deny"),
     ("commit on master after a push ask", "git push -f origin x && git commit -m x", "master", "deny"),

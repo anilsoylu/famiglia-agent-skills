@@ -32,7 +32,7 @@ IGNORE = {"AGENCY.md", "CLIENT.md", "HANDOFF.md", "LEDGER.md", "LINKS.md", "TECH
           "tsconfig.json", ".claude/settings.json", "package-lock.json", ".oxfmtrc.json", "target/",
           "shorts/", "shorts/notes.md", "shorts/experiments.md", "claims.md", "post.json"}
 AGENT_MAX_BYTES = 5500
-RULES_MAX_BYTES = 4554
+RULES_MAX_BYTES = 5226
 MODELS = {"haiku", "sonnet", "opus"}
 CONTRACT = ("- Open your report with the goal in your own words, in one sentence. If it contradicts the brief, stop and say so.",
             "- Label every claim measured (give the command or `file:line`), inferred, or guessed.",

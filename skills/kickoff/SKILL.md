@@ -27,8 +27,9 @@ user, so ask once per machine.
    only the missing fields, with detected values. Ask the user one question per listed field, with the detected
    default as the first option (AskUserQuestion in Claude Code; a plain question in other agents). Then run
    `profile.py set key=value ...` with the answers.
-3. Run `python3 <this skill's folder>/scripts/profile.py render`. It writes `~/.config/kickoff/rules.md` and prints
-   `written` or `same`. Always run it, so a changed template or profile reaches the rules file.
+3. Run `python3 <this skill's folder>/scripts/profile.py render`. It writes `~/.config/kickoff/rules.md`, copies
+   `scripts/with-env.py` next to it (the rules use it to hand a command values from an env file) and prints `written` or
+   `same`. Always run it, so a changed template or profile reaches the rules file.
 4. Read `~/.config/kickoff/rules.md`.
 
 To change the profile later, run `profile.py set key=value` (or delete `~/.config/kickoff/profile.json` to be asked

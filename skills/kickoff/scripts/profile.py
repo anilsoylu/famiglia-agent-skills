@@ -4,7 +4,8 @@
 Usage:
   profile.py show                         print the saved profile, or needs-profile plus detected defaults (exit 2)
   profile.py set key=value ...            merge values into ~/.config/kickoff/profile.json
-  profile.py render                       write ~/.config/kickoff/rules.md from references/rules.template.md
+  profile.py render                       write ~/.config/kickoff/rules.md from references/rules.template.md, and
+                                          copy with-env.py, which the rules call, next to it
   profile.py migrate --root DIR [--dry-run]
                                           swap old start-anil-session blocks in CLAUDE.md and AGENTS.md
                                           for the kickoff block; the old files are kept in
@@ -25,6 +26,7 @@ CONFIG_DIR = Path.home() / ".config" / "kickoff"
 PROFILE = CONFIG_DIR / "profile.json"
 RULES = CONFIG_DIR / "rules.md"
 TEMPLATE = Path(__file__).resolve().parent.parent / "references" / "rules.template.md"
+HELPER = Path(__file__).resolve().parent / "with-env.py"
 KEYS = ("chat_language", "repo_language")
 DEFAULTS = {"repo_language": "English"}
 LANGUAGES = {"en": "English", "tr": "Turkish", "de": "German", "fr": "French", "es": "Spanish", "it": "Italian",
@@ -112,11 +114,14 @@ def cmd_render(_args):
     for key in (*KEYS, "skill_dir"):
         text = text.replace("{{%s}}" % key, data[key])
     text = HEADER + text
-    if RULES.exists() and RULES.read_text(encoding="utf-8") == text:
+    helper = CONFIG_DIR / HELPER.name
+    if (RULES.exists() and RULES.read_text(encoding="utf-8") == text
+            and helper.exists() and helper.read_bytes() == HELPER.read_bytes()):
         print("same")
         return 0
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     RULES.write_text(text, encoding="utf-8")
+    shutil.copyfile(str(HELPER), str(helper))
     print("written")
     return 0
 
